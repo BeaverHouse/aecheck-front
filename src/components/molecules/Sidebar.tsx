@@ -5,6 +5,7 @@ import {
   CheckCircle,
   Search,
   BarChart3,
+  MonitorPlay,
   Home,
   Settings,
   Menu,
@@ -44,6 +45,10 @@ function AECheckSidebar() {
     {
       label: MenuOptions.analysis,
       icon: <BarChart3 className="w-5 h-5" />,
+    },
+    {
+      label: MenuOptions.video,
+      icon: <MonitorPlay className="w-5 h-5" />,
     },
   ];
 
