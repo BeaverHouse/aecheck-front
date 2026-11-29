@@ -4,9 +4,10 @@ Only the changes that matter, recorded from November 2026.
 
 ## 2026-11-29
 
-### Clear Videos
+### Clear Videos (Beta)
 
 - Clear videos of hard bosses, with the party each one used, gathered by boss. Open Clear Videos from the menu.
+- It is still in beta: there are few videos yet, and how they are found and read is still being refined.
 - New videos are found on YouTube once a week. The party is read from the video's party screen, its battles or its description.
 - A video whose party cannot be read for certain is left out.
 - When a video has several parties, one is shown with a note saying which.

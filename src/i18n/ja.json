@@ -5,7 +5,7 @@
   "frontend.menu.loader": "データ Save & Load",
   "frontend.menu.loader.description": "現在のデータを保存するか、新しいデータを挿入して下さい。",
   "frontend.menu.search": "検索",
-  "frontend.menu.video": "攻略動画",
+  "frontend.menu.video": "攻略動画 (β)",
   "frontend.server.error": "サーバーは現在オンラインでありません。開発者に報告してください。",
   "frontend.manifest.weaponTempering": "結実",
   "frontend.filter.weaponTempering.has-weapon-tempering": "有",
