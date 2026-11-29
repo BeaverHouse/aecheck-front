@@ -8,7 +8,7 @@ import useCheckStore from "../../store/useCheckStore";
 import { ModalType } from "../../constants/enum";
 import { fetchAPI } from "../../util/api";
 import { getNumber } from "../../util/func";
-import { Calendar, Play } from "lucide-react";
+import { Calendar, Info, Play } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
@@ -20,15 +20,73 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 
-type BossVideo = {
+export type BossVideo = {
   id: string;
   title: string;
   publishedAt: string;
   party: string[];
+  note: string | null;
 };
 
-const watchURL = (videoID: string) =>
+export const watchURL = (videoID: string) =>
   `https://www.youtube.com/watch?v=${videoID}`;
+
+// The bosses and every character by id, which both the hall and its editor need.
+export function useHallData() {
+  const bosses = useQuery({
+    queryKey: ["getBosses"],
+    queryFn: () => fetchAPI("boss"),
+    throwOnError: true,
+  });
+  const characters = useQuery({
+    queryKey: ["getCharacters"],
+    queryFn: () => fetchAPI("character"),
+    throwOnError: true,
+  });
+  if (bosses.isPending || characters.isPending) return null;
+  return {
+    bossIDs: (bosses.data as APIResponse<{ id: string }[]>).data.map(
+      (boss) => boss.id,
+    ),
+    characters: new Map(
+      (characters.data as APIResponse<CharacterSummary[]>).data.map((c) => [
+        c.id,
+        c,
+      ]),
+    ),
+  };
+}
+
+export function BossSelect({
+  bossIDs,
+  value,
+  onChange,
+}: {
+  bossIDs: string[];
+  value: string;
+  onChange: (bossID: string) => void;
+}) {
+  const { t } = useTranslation();
+  return (
+    <div className="flex w-full items-center gap-3 sm:w-auto">
+      <Label htmlFor="video-boss" className="shrink-0">
+        {t("video.boss")}
+      </Label>
+      <Select value={value} onValueChange={onChange}>
+        <SelectTrigger id="video-boss" className="w-full sm:w-72">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          {bossIDs.map((id) => (
+            <SelectItem key={id} value={id}>
+              {t(id)}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+    </div>
+  );
+}
 
 // Largest first. A size the video lacks loads as a 120x90 placeholder rather than failing.
 const thumbnailSizes = ["maxresdefault", "sddefault", "hqdefault"];
@@ -91,6 +149,12 @@ function VideoCard({
             {new Date(video.publishedAt).toLocaleDateString(i18n.language)}
           </p>
         </div>
+        {video.note && (
+          <p className="flex gap-1.5 rounded-md border border-amber-300/60 bg-amber-50 px-2.5 py-2 text-xs whitespace-pre-line text-amber-900 dark:border-amber-500/40 dark:bg-amber-950/40 dark:text-amber-100">
+            <Info className="mt-px h-3.5 w-3.5 shrink-0" />
+            {video.note}
+          </p>
+        )}
         <div className="grid grid-cols-3 justify-items-center gap-x-2 gap-y-4 rounded-md bg-muted/60 px-2 py-4">
           {video.party.map((id) => {
             const info = characters.get(id);
@@ -190,29 +254,11 @@ function VideoPage() {
   const [bossID, setBossID] = useState<string>();
   const [showOwned, setShowOwned] = useState(false);
   const [clearableOnly, setClearableOnly] = useState(false);
-  const bosses = useQuery({
-    queryKey: ["getBosses"],
-    queryFn: () => fetchAPI("boss"),
-    throwOnError: true,
-  });
-  const characters = useQuery({
-    queryKey: ["getCharacters"],
-    queryFn: () => fetchAPI("character"),
-    throwOnError: true,
-  });
+  const hall = useHallData();
 
-  if (bosses.isPending || characters.isPending) return <Loading />;
+  if (!hall) return <Loading />;
 
-  const bossIDs = (bosses.data as APIResponse<{ id: string }[]>).data.map(
-    (boss) => boss.id,
-  );
-  const byID = new Map(
-    (characters.data as APIResponse<CharacterSummary[]>).data.map((c) => [
-      c.id,
-      c,
-    ]),
-  );
-  const selected = bossID ?? bossIDs[0];
+  const selected = bossID ?? hall.bossIDs[0];
 
   return (
     <div className="flex-grow space-y-4 bg-background px-4 py-6">
@@ -223,23 +269,11 @@ function VideoPage() {
         </p>
       </div>
       <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-        <div className="flex w-full items-center gap-3 sm:w-auto">
-          <Label htmlFor="video-boss" className="shrink-0">
-            {t("video.boss")}
-          </Label>
-          <Select value={selected} onValueChange={setBossID}>
-            <SelectTrigger id="video-boss" className="w-full sm:w-72">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {bossIDs.map((id) => (
-                <SelectItem key={id} value={id}>
-                  {t(id)}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
+        <BossSelect
+          bossIDs={hall.bossIDs}
+          value={selected}
+          onChange={setBossID}
+        />
         <Option id="showOwned" checked={showOwned} onChange={setShowOwned} />
         <Option
           id="clearableOnly"
@@ -250,7 +284,7 @@ function VideoPage() {
       {selected && (
         <BossVideos
           bossID={selected}
-          characters={byID}
+          characters={hall.characters}
           showOwned={showOwned}
           clearableOnly={clearableOnly}
         />
