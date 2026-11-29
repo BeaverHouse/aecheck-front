@@ -145,7 +145,8 @@ function VideoEditor({
     setSlot(active, id);
     setActive(Math.min(active + 1, slots - 1));
   };
-  const chosen = party.filter((id) => id !== "");
+  // A slot holding an id AE Check does not know shows empty, so it is not sent either.
+  const chosen = party.filter((id) => characters.has(id));
 
   const send = async (options: RequestInit) => {
     const done = await fetchAPI(`video/${video.id}`, options);
