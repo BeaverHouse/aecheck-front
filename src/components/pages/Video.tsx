@@ -3,10 +3,8 @@ import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import CharacterAvatar from "../atoms/character/Avatar";
 import Loading from "../atoms/Loading";
-import useModalStore from "../../store/useModalStore";
 import useCheckStore from "../../store/useCheckStore";
 import useConfigStore from "../../store/useConfigStore";
-import { ModalType } from "../../constants/enum";
 import { fetchAPI } from "../../util/api";
 import { getNumber } from "../../util/func";
 import { Calendar, Info, Play } from "lucide-react";
@@ -121,7 +119,6 @@ function VideoCard({
   showOwned: boolean;
 }) {
   const { i18n } = useTranslation();
-  const setModal = useModalStore((state) => state.setModal);
   return (
     <Card className="group relative overflow-hidden transition-shadow hover:shadow-lg">
       <div className="relative">
@@ -132,12 +129,12 @@ function VideoCard({
       </div>
       <CardContent className="space-y-3 p-3">
         <div className="space-y-1">
-          {/* The link's ::after covers the whole card; only the avatars sit above it. */}
+          {/* The link's ::after covers the whole card, above the avatars and their icons. */}
           <a
             href={watchURL(video.id)}
             target="_blank"
             rel="noreferrer"
-            className="line-clamp-2 text-sm leading-snug font-semibold group-hover:text-primary after:absolute after:inset-0"
+            className="line-clamp-2 text-sm leading-snug font-semibold group-hover:text-primary after:absolute after:inset-0 after:z-20"
           >
             {video.title}
           </a>
@@ -156,15 +153,13 @@ function VideoCard({
           {video.party.map((id) => {
             const info = characters.get(id);
             return info ? (
-              <div key={id} className="relative z-10">
-                <CharacterAvatar
-                  info={info}
-                  disableShadow
-                  disableGray={!showOwned}
-                  disableTierRing
-                  onClick={() => setModal(ModalType.character, id)}
-                />
-              </div>
+              <CharacterAvatar
+                key={id}
+                info={info}
+                disableShadow
+                disableGray={!showOwned}
+                disableTierRing
+              />
             ) : null;
           })}
         </div>
