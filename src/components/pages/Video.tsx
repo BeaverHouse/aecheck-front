@@ -5,6 +5,7 @@ import CharacterAvatar from "../atoms/character/Avatar";
 import Loading from "../atoms/Loading";
 import useModalStore from "../../store/useModalStore";
 import useCheckStore from "../../store/useCheckStore";
+import useConfigStore from "../../store/useConfigStore";
 import { ModalType } from "../../constants/enum";
 import { fetchAPI } from "../../util/api";
 import { getNumber } from "../../util/func";
@@ -122,25 +123,21 @@ function VideoCard({
   const { i18n } = useTranslation();
   const setModal = useModalStore((state) => state.setModal);
   return (
-    <Card className="group overflow-hidden transition-shadow hover:shadow-lg">
-      <a
-        href={watchURL(video.id)}
-        target="_blank"
-        rel="noreferrer"
-        className="relative block"
-      >
+    <Card className="group relative overflow-hidden transition-shadow hover:shadow-lg">
+      <div className="relative">
         <Thumbnail video={video} />
         <div className="absolute inset-0 flex items-center justify-center bg-black/30 opacity-0 transition-opacity group-hover:opacity-100">
           <Play className="h-10 w-10 fill-white text-white" />
         </div>
-      </a>
+      </div>
       <CardContent className="space-y-3 p-3">
         <div className="space-y-1">
+          {/* The link's ::after covers the whole card; only the avatars sit above it. */}
           <a
             href={watchURL(video.id)}
             target="_blank"
             rel="noreferrer"
-            className="line-clamp-2 text-sm leading-snug font-semibold hover:text-primary"
+            className="line-clamp-2 text-sm leading-snug font-semibold group-hover:text-primary after:absolute after:inset-0"
           >
             {video.title}
           </a>
@@ -159,14 +156,15 @@ function VideoCard({
           {video.party.map((id) => {
             const info = characters.get(id);
             return info ? (
-              <CharacterAvatar
-                key={id}
-                info={info}
-                disableShadow
-                disableGray={!showOwned}
-                disableTierRing
-                onClick={() => setModal(ModalType.character, id)}
-              />
+              <div key={id} className="relative z-10">
+                <CharacterAvatar
+                  info={info}
+                  disableShadow
+                  disableGray={!showOwned}
+                  disableTierRing
+                  onClick={() => setModal(ModalType.character, id)}
+                />
+              </div>
             ) : null;
           })}
         </div>
@@ -252,14 +250,21 @@ function Option({
 
 function VideoPage() {
   const { t } = useTranslation();
-  const [bossID, setBossID] = useState<string>();
-  const [showOwned, setShowOwned] = useState(false);
-  const [clearableOnly, setClearableOnly] = useState(false);
+  const {
+    lastVideoBoss,
+    videoShowOwned: showOwned,
+    videoClearableOnly: clearableOnly,
+    updateLastVideoBoss: setBossID,
+    setVideoShowOwned: setShowOwned,
+    setVideoClearableOnly: setClearableOnly,
+  } = useConfigStore();
   const hall = useHallData();
 
   if (!hall) return <Loading />;
 
-  const selected = bossID ?? hall.bossIDs[0];
+  // A remembered boss can since have left the list.
+  const selected =
+    hall.bossIDs.find((id) => id === lastVideoBoss) ?? hall.bossIDs[0];
 
   return (
     <div className="flex-grow space-y-4 bg-background px-4 py-6">
