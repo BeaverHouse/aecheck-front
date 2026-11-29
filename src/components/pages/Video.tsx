@@ -19,13 +19,34 @@ import {
 type BossVideo = {
   id: string;
   title: string;
-  channel: string;
   publishedAt: string;
   party: string[];
 };
 
 const watchURL = (videoID: string) =>
   `https://www.youtube.com/watch?v=${videoID}`;
+
+// Largest first. A size the video lacks loads as a 120x90 placeholder rather than failing.
+const thumbnailSizes = ["maxresdefault", "sddefault", "hqdefault"];
+
+function Thumbnail({ video }: { video: BossVideo }) {
+  const [size, setSize] = useState(0);
+  return (
+    <img
+      src={`https://i.ytimg.com/vi/${video.id}/${thumbnailSizes[size]}.jpg`}
+      alt={video.title}
+      className="aspect-video w-full object-cover"
+      onLoad={(event) => {
+        if (
+          event.currentTarget.naturalWidth <= 120 &&
+          size < thumbnailSizes.length - 1
+        ) {
+          setSize(size + 1);
+        }
+      }}
+    />
+  );
+}
 
 function BossVideos({
   bossID,
@@ -54,15 +75,11 @@ function BossVideos({
   }
 
   return (
-    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+    <div className="grid grid-cols-[repeat(auto-fill,minmax(18rem,1fr))] gap-4">
       {videos.map((video) => (
         <Card key={video.id} className="overflow-hidden">
           <a href={watchURL(video.id)} target="_blank" rel="noreferrer">
-            <img
-              src={`https://i.ytimg.com/vi/${video.id}/mqdefault.jpg`}
-              alt={video.title}
-              className="aspect-video w-full object-cover"
-            />
+            <Thumbnail video={video} />
           </a>
           <CardContent className="space-y-3 p-3">
             <div>
@@ -75,7 +92,6 @@ function BossVideos({
                 {video.title}
               </a>
               <p className="mt-1 text-xs text-muted-foreground">
-                {video.channel} ·{" "}
                 {new Date(video.publishedAt).toLocaleDateString(i18n.language)}
               </p>
             </div>
