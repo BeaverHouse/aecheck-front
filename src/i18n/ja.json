@@ -76,6 +76,7 @@
   "video.noneClearable": "手持ちのキャラで組めるパーティの動画はありません。",
   "video.edit.title": "動画館の編集",
   "video.edit.note": "説明（例：1〜3戦目のうち2戦目のパーティ）",
+  "video.edit.search": "キャラ名で検索",
   "video.edit.save": "保存",
   "video.edit.discard": "削除",
   "video.edit.discardConfirm": "この動画を動画館から外しますか？次の検索でも再び追加しません。",

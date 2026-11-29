@@ -76,6 +76,7 @@
   "video.noneClearable": "내 캐릭터로 꾸릴 수 있는 파티의 영상이 없어요.",
   "video.edit.title": "영상관 편집",
   "video.edit.note": "설명 (예: 1~3차전 중 2차전 파티)",
+  "video.edit.search": "캐릭터 이름으로 검색",
   "video.edit.save": "저장",
   "video.edit.discard": "삭제",
   "video.edit.discardConfirm": "이 영상을 영상관에서 뺄까요? 다음 검색에서도 다시 넣지 않아요.",

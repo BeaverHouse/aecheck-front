@@ -1,19 +1,126 @@
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
+import { Plus, X } from "lucide-react";
 import Loading from "../atoms/Loading";
 import CharacterAvatar from "../atoms/character/Avatar";
+import useConfigStore from "../../store/useConfigStore";
+import { AECharacterStyles } from "../../constants/enum";
 import { fetchAPI } from "../../util/api";
-import { getCharacterName } from "../../util/func";
-import { BossSelect, BossVideo, useHallData, watchURL } from "./Video";
+import { matchesCharacterSearch } from "../../util/func";
+import { BossSelect, BossVideo, useHallData } from "./Video";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { cn } from "@/lib/utils";
 
 type EditableVideo = BossVideo & { status: string };
 
 const slots = 6;
+
+// Search results shown at once; a name narrows them down.
+const maxResults = 60;
+
+function CharacterSearch({
+  characters,
+  onPick,
+}: {
+  characters: Map<string, CharacterSummary>;
+  onPick: (id: string) => void;
+}) {
+  const { t } = useTranslation();
+  const showRealName = useConfigStore((state) => state.showRealName);
+  const [word, setWord] = useState("");
+  // A ☆4 card is read as its NS style, so a party never holds one.
+  const found = [...characters.values()]
+    .filter(
+      (c) =>
+        c.style !== AECharacterStyles.four &&
+        matchesCharacterSearch(c, t, word, showRealName),
+    )
+    .slice(0, maxResults);
+  return (
+    <div className="space-y-3">
+      <Input
+        value={word}
+        onChange={(event) => setWord(event.target.value)}
+        placeholder={t("video.edit.search")}
+      />
+      <div className="grid max-h-80 grid-cols-[repeat(auto-fill,75px)] justify-center gap-3 overflow-y-auto p-2">
+        {found.map((c) => (
+          <CharacterAvatar
+            key={c.id}
+            info={c}
+            disableShadow
+            disableGray
+            disableTierRing
+            onClick={() => onPick(c.id)}
+          />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function PartySlots({
+  party,
+  active,
+  characters,
+  onSelect,
+  onClear,
+}: {
+  party: string[];
+  active: number;
+  characters: Map<string, CharacterSummary>;
+  onSelect: (slot: number) => void;
+  onClear: (slot: number) => void;
+}) {
+  return (
+    <div className="grid grid-cols-3 justify-items-center gap-4 sm:grid-cols-6">
+      {party.map((id, i) => {
+        const info = characters.get(id);
+        return (
+          <div
+            key={i}
+            className={cn(
+              "relative rounded-md p-1 ring-2",
+              i === active ? "ring-primary" : "ring-transparent",
+            )}
+          >
+            {info ? (
+              <>
+                <CharacterAvatar
+                  info={info}
+                  disableShadow
+                  disableGray
+                  disableTierRing
+                  onClick={() => onSelect(i)}
+                />
+                <button
+                  type="button"
+                  aria-label="clear"
+                  onClick={() => onClear(i)}
+                  className="absolute -top-2 -right-2 z-20 rounded-full bg-destructive p-0.5 text-white"
+                >
+                  <X className="h-3 w-3" />
+                </button>
+              </>
+            ) : (
+              <button
+                type="button"
+                aria-label="add"
+                onClick={() => onSelect(i)}
+                className="flex h-[75px] w-[75px] items-center justify-center rounded-[3px] border-2 border-dashed text-muted-foreground"
+              >
+                <Plus className="h-6 w-6" />
+              </button>
+            )}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
 
 function VideoEditor({
   video,
@@ -28,13 +135,17 @@ function VideoEditor({
   const [party, setParty] = useState(() =>
     Array.from({ length: slots }, (_, i) => video.party?.[i] ?? ""),
   );
+  const [active, setActive] = useState(0);
   const [note, setNote] = useState(video.note ?? "");
   const [failed, setFailed] = useState(false);
 
   const setSlot = (slot: number, id: string) =>
     setParty(party.map((old, i) => (i === slot ? id : old)));
+  const pick = (id: string) => {
+    setSlot(active, id);
+    setActive(Math.min(active + 1, slots - 1));
+  };
   const chosen = party.filter((id) => id !== "");
-  const valid = chosen.length > 0 && chosen.every((id) => characters.has(id));
 
   const send = async (options: RequestInit) => {
     const done = await fetchAPI(`video/${video.id}`, options);
@@ -53,45 +164,34 @@ function VideoEditor({
   };
 
   return (
-    <Card>
-      <CardContent className="space-y-3 p-4">
+    <div className="grid gap-6 xl:grid-cols-2">
+      <div className="space-y-2">
+        <iframe
+          src={`https://www.youtube.com/embed/${video.id}`}
+          title={video.title}
+          allow="encrypted-media; picture-in-picture"
+          allowFullScreen
+          className="aspect-video w-full rounded-lg border-0"
+        />
         <div className="flex items-baseline justify-between gap-3">
-          <a
-            href={watchURL(video.id)}
-            target="_blank"
-            rel="noreferrer"
-            className="text-sm font-semibold hover:text-primary"
-          >
-            {video.title}
-          </a>
+          <h3 className="text-sm font-semibold">{video.title}</h3>
           <span className="shrink-0 text-xs text-muted-foreground">
             {video.status}
           </span>
         </div>
-        <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
-          {party.map((id, i) => {
-            const info = characters.get(id);
-            return (
-              <div key={i} className="flex flex-col items-center gap-2">
-                <Input
-                  list="video-edit-characters"
-                  value={id}
-                  onChange={(event) => setSlot(i, event.target.value.trim())}
-                  className="h-8 text-xs"
-                />
-                {info && (
-                  <CharacterAvatar
-                    info={info}
-                    disableShadow
-                    disableGray
-                    disableTierRing
-                    onClick={() => setSlot(i, "")}
-                  />
-                )}
-              </div>
-            );
-          })}
-        </div>
+      </div>
+      <div className="space-y-4">
+        <PartySlots
+          party={party}
+          active={active}
+          characters={characters}
+          onSelect={setActive}
+          onClear={(slot) => {
+            setSlot(slot, "");
+            setActive(slot);
+          }}
+        />
+        <CharacterSearch characters={characters} onPick={pick} />
         <Textarea
           value={note}
           onChange={(event) => setNote(event.target.value)}
@@ -107,12 +207,51 @@ function VideoEditor({
           <Button variant="outline" size="sm" onClick={discard}>
             {t("video.edit.discard")}
           </Button>
-          <Button size="sm" onClick={save} disabled={!valid}>
+          <Button size="sm" onClick={save} disabled={chosen.length === 0}>
             {t("video.edit.save")}
           </Button>
         </div>
-      </CardContent>
-    </Card>
+      </div>
+    </div>
+  );
+}
+
+function VideoList({
+  videos,
+  selected,
+  onSelect,
+}: {
+  videos: EditableVideo[];
+  selected: string;
+  onSelect: (videoID: string) => void;
+}) {
+  return (
+    <ul className="max-h-[70vh] space-y-1 overflow-y-auto">
+      {videos.map((video) => (
+        <li key={video.id}>
+          <button
+            type="button"
+            onClick={() => onSelect(video.id)}
+            className={cn(
+              "w-full rounded-md px-2 py-1.5 text-left text-xs hover:bg-muted",
+              video.id === selected && "bg-muted font-semibold",
+            )}
+          >
+            <span className="line-clamp-2">{video.title}</span>
+            <span
+              className={cn(
+                "text-[11px]",
+                video.status === "analyzed"
+                  ? "text-primary"
+                  : "text-muted-foreground",
+              )}
+            >
+              {video.status}
+            </span>
+          </button>
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -124,6 +263,7 @@ function BossVideoEditors({
   characters: Map<string, CharacterSummary>;
 }) {
   const queryClient = useQueryClient();
+  const [videoID, setVideoID] = useState<string>();
   const { isPending, data } = useQuery({
     queryKey: ["getBossVideosForEdit", bossID],
     queryFn: () => fetchAPI(`boss/${bossID}/video/edit`),
@@ -132,19 +272,23 @@ function BossVideoEditors({
 
   if (isPending) return <Loading />;
 
-  const refresh = () =>
-    queryClient.invalidateQueries({ queryKey: ["getBossVideosForEdit"] });
+  const videos = (data as APIResponse<EditableVideo[]>).data;
+  const video = videos.find((v) => v.id === videoID) ?? videos[0];
+  if (!video) return null;
   return (
-    <div className="space-y-3">
-      {(data as APIResponse<EditableVideo[]>).data.map((video) => (
-        // A discard clears the party, so a new status opens the editor afresh.
-        <VideoEditor
-          key={`${video.id}/${video.status}`}
-          video={video}
-          characters={characters}
-          onDone={refresh}
-        />
-      ))}
+    <div className="grid gap-6 lg:grid-cols-[18rem_minmax(0,1fr)]">
+      <VideoList videos={videos} selected={video.id} onSelect={setVideoID} />
+      {/* A discard clears the party, so a new status opens the editor afresh. */}
+      <VideoEditor
+        key={`${video.id}/${video.status}`}
+        video={video}
+        characters={characters}
+        onDone={() =>
+          queryClient.invalidateQueries({
+            queryKey: ["getBossVideosForEdit"],
+          })
+        }
+      />
     </div>
   );
 }
@@ -159,20 +303,13 @@ function VideoEditPage() {
 
   const selected = bossID ?? hall.bossIDs[0];
   return (
-    <div className="mx-auto w-full max-w-5xl flex-grow space-y-4 bg-background px-4 py-6">
+    <div className="w-full flex-grow space-y-4 bg-background px-4 py-6">
       <h2 className="text-lg font-semibold">{t("video.edit.title")}</h2>
       <BossSelect
         bossIDs={hall.bossIDs}
         value={selected}
         onChange={setBossID}
       />
-      <datalist id="video-edit-characters">
-        {[...hall.characters.values()].map((c) => (
-          <option key={c.id} value={c.id}>
-            {`${getCharacterName(c, t)} ${c.style}`}
-          </option>
-        ))}
-      </datalist>
       {selected && (
         <BossVideoEditors bossID={selected} characters={hall.characters} />
       )}

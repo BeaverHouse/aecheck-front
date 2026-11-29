@@ -76,6 +76,7 @@
   "video.noneClearable": "No video has a party you can build from your characters.",
   "video.edit.title": "Edit the video hall",
   "video.edit.note": "Note (e.g. the party of the 2nd of 3 battles)",
+  "video.edit.search": "Search by character name",
   "video.edit.save": "Save",
   "video.edit.discard": "Remove",
   "video.edit.discardConfirm": "Remove this video from the hall? The next search will not add it again.",
