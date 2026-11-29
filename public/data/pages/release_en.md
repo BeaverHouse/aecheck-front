@@ -2,6 +2,18 @@
 
 Only the changes that matter, recorded from November 2026.
 
+## 2026-11-30
+
+### Clear Videos (Beta)
+
+- Clear videos of hard bosses, with the party each one used, gathered by boss. Open Clear Videos from the menu.
+- It is still in beta: there are few videos yet, and how they are found and read is still being refined.
+- New videos are found on YouTube once a week. The party is read from the video's party screen, its battles or its description.
+- A video whose party cannot be read for certain is left out.
+- When a video has several parties, one is shown with a note saying which.
+- Turn on "Show what I own" to colour only the characters you have checked.
+- Turn on "Only videos I can clear with my characters" to see just the videos whose whole party you own.
+
 ## 2026-11-28
 
 ### Check from screenshots

@@ -3,7 +3,7 @@
 import LanguageButton from "../atoms/button/Language";
 import { useQuery } from "@tanstack/react-query";
 import { LanguageOptions, MenuOptions, ModalType } from "../../constants/enum";
-import { CheckCircle, Search, BarChart3 } from "lucide-react";
+import { CheckCircle, Search, BarChart3, MonitorPlay } from "lucide-react";
 import useModalStore from "../../store/useModalStore";
 import i18n from "../../i18n";
 import { useRouter } from "next/navigation";
@@ -72,6 +72,10 @@ function HomePage() {
       label: MenuOptions.analysis,
       icon: <BarChart3 className="w-7 h-7" />,
     },
+    {
+      label: MenuOptions.video,
+      icon: <MonitorPlay className="w-7 h-7" />,
+    },
   ];
 
   return (
@@ -99,7 +103,7 @@ function HomePage() {
 
         {/* Main Menu Cards */}
         <div className="w-full max-w-lg mx-auto">
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
             {menuData.map((menu) => (
               <Card
                 key={menu.label}
