@@ -273,7 +273,8 @@ function BossVideoEditors({
 
   if (isPending) return <Loading />;
 
-  const videos = (data as APIResponse<EditableVideo[]>).data;
+  // The API leaves out data when the boss has no videos.
+  const videos = (data as APIResponse<EditableVideo[]>).data ?? [];
   const video = videos.find((v) => v.id === videoID) ?? videos[0];
   if (!video) return null;
   return (

@@ -200,7 +200,8 @@ function BossVideos({
     const info = characters.get(id);
     return info !== undefined && inven.includes(getNumber(info));
   };
-  const videos = (data as APIResponse<BossVideo[]>).data.filter(
+  // The API leaves out data when the boss has no videos.
+  const videos = ((data as APIResponse<BossVideo[]>).data ?? []).filter(
     (video) => !clearableOnly || video.party.every(owned),
   );
   if (videos.length === 0) {
