@@ -2,7 +2,7 @@
 
 Only the changes that matter, recorded from November 2026.
 
-## 2026-11-29
+## 2026-11-30
 
 ### Clear Videos (Beta)
 
