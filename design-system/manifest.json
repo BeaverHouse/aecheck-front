@@ -1,7 +1,7 @@
 {
   "system": "aecheck",
   "version": "0.1.0",
-  "source": "b310c5500090ecf075753410c4c3c9e131e1be42a86eb13ea8868b6cfc40a51b",
+  "source": "36f11ecfdb4fddc39c56099af96317cb638e765d4bb7d7713c5532c8e25b49ee",
   "platform": "web",
   "folders": [
     "src/design-system",
@@ -9,7 +9,7 @@
   ],
   "files": {
     "public/design/research.md": "36f892ddd89950fa3cb363769adfa68d511845c51b8d2c0fb100d535c64193af",
-    "src/design-system/styles/components.css": "162dca2f9a30c7fe42242158f55c180e2615a3a9ff62117bd46ca213435a408d",
+    "src/design-system/styles/components.css": "6dbaf6ad657bc529dd44df1081172294a992e6fa8f29d494f13f412623afc9af",
     "src/design-system/styles/globals.css": "6d9766e38e6abbe765df3c4fcd9fba89f316d3a04f8fd19e1cf39f90c0116e7d",
     "public/design/tokens.css": "60ed506eabb00ed1092c2a31322c651fc2c3a55730e28b616805081a71893178",
     "src/design-system/palette.ts": "9a7fad557085fc016be6e91cf432c725da72bf89d6e6e37b0c5740708fab606c",

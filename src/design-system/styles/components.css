@@ -341,6 +341,15 @@ textarea.ae-field {
   line-height: var(--line-14);
 }
 
+/* Segoe UI's ascent outweighs its descent, so a line box sets its words low;
+   centering the capitals between equal padding keeps the chip's height. */
+@supports (text-box: trim-both cap alphabetic) {
+  .ae-tag {
+    text-box: trim-both cap alphabetic;
+    padding-block: calc((var(--line-14) - 1cap) / 2);
+  }
+}
+
 /* The header: the site's name, the menu, and what applies to every page. */
 .ae-band {
   position: sticky;

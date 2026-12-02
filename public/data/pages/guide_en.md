@@ -78,7 +78,7 @@ On the Analysis page, your checks show your characters at a glance and which cha
 ## More
 
 <details>
-<summary>Clear Videos (Beta)</summary>
+<summary>Videos (Beta)</summary>
 
 Clear videos of hard bosses and the party each one used, gathered by boss. Turn on Playable with my characters to see only the videos whose whole party you own.
 
