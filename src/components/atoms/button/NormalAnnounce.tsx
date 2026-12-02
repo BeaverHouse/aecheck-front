@@ -6,7 +6,7 @@ import { X } from "lucide-react";
 import { useState, useEffect } from "react";
 
 const ANNOUNCE_KEY = "AE_ANNOUNCE_3_2";
-const ANNOUNCE_DATE = "20261128"; // a new date shows the banner again to everyone
+const ANNOUNCE_DATE = "20261203"; // a new date shows the banner again to everyone
 
 function NormalAnnounce() {
   const { t } = useTranslation();
@@ -20,7 +20,7 @@ function NormalAnnounce() {
 
   if (announceViewed || !visible) return null;
 
-  const title = "26.11.28 Update";
+  const title = "26.12.03 Update";
 
   const handleDismiss = () => {
     window.localStorage.setItem(ANNOUNCE_KEY, ANNOUNCE_DATE);

@@ -23,7 +23,7 @@ const ExternalLinks = [
     desc: "Another Eden Wiki",
   },
   {
-    link: "https://altema.jp",
+    link: "https://altema.jp/anaden/",
     label: "altema",
     desc: "altema.jp",
   },
@@ -38,7 +38,7 @@ const menus = [
   MenuOptions.check,
   MenuOptions.analysis,
   MenuOptions.video,
-  "release",
+  "guide",
 ];
 
 function HomePage() {

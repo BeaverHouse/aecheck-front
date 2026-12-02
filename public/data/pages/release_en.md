@@ -2,6 +2,26 @@
 
 Only the changes that matter, recorded from November 2026.
 
+## 2026-12-03
+
+### New design
+
+- The whole site has a new design.
+- A guide is now on the home page. Release notes are in the link at the bottom.
+- The options row of an analysis stays at the top while you scroll.
+
+### Settings
+
+- In Data Save & Load, the buttons copy and paste right away without opening it.
+### Buddies
+
+- Fixed some recent characters not checking their partner buddy. This affected Mare, Korobo, Kuramaru and Pyggie(AS).
+- If you had already checked the character, uncheck it and check it again.
+
+### Clear Videos (Beta)
+
+- Revised some wording.
+
 ## 2026-11-30
 
 ### Clear Videos (Beta)
