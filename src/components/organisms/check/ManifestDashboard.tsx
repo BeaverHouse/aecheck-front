@@ -8,7 +8,6 @@ import {
   getNumber,
 } from "../../../util/func";
 import CharacterManifest from "../../molecules/character/Manifest";
-import ManifestFilterButton from "../../atoms/button/ManifestFilter";
 import { CheckCheck, Eraser } from "lucide-react";
 import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import BulkActionsMenu from "@/components/molecules/BulkActionsMenu";
@@ -16,10 +15,12 @@ import Swal from "sweetalert2";
 import { DisplayMode, WeaponTemperingStatus } from "../../../constants/enum";
 import { usePagination, getItemsPerPage } from "../../../hooks/usePagination";
 import ListPagination from "@/components/molecules/ListPagination";
+import { CheckEntries } from "@/components/molecules/CheckEntries";
 
 function ManifestDashboard({
   allCharacters,
   filteredCharacters,
+  bar,
 }: DashboardProps) {
   const { t, i18n } = useTranslation();
   const { manifestStatusFilter, weaponTemperingStatusFilter } =
@@ -126,43 +127,40 @@ function ManifestDashboard({
   const currentCharacters = getCurrentItems(targetCharacters);
 
   return (
-    <div className="w-full h-full flex flex-col">
-      <div className="flex flex-wrap items-center justify-center gap-2 px-4">
-        <ManifestFilterButton />
-        <BulkActionsMenu>
-          <DropdownMenuItem onSelect={checkAll}>
-            <CheckCheck />
-            CHECK ALL
-          </DropdownMenuItem>
-          <DropdownMenuItem onSelect={uncheckAll}>
-            <Eraser />
-            CLEAR ALL
-          </DropdownMenuItem>
-        </BulkActionsMenu>
-      </div>
-      <div className="flex-grow overflow-auto px-2">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 py-4">
-          {currentCharacters.map((char) => (
-            <CharacterManifest
-              key={`manifest-${char.id}`}
-              info={char}
-              status={getManifestStatus(allCharacters, char, inven, manifest)}
-            />
-          ))}
+    <>
+      <div className="ae-bar">
+        {bar}
+        <div className="ae-actions">
+          <BulkActionsMenu>
+            <DropdownMenuItem onSelect={checkAll}>
+              <CheckCheck />
+              CHECK ALL
+            </DropdownMenuItem>
+            <DropdownMenuItem onSelect={uncheckAll}>
+              <Eraser />
+              CLEAR ALL
+            </DropdownMenuItem>
+          </BulkActionsMenu>
         </div>
-        {displayMode === DisplayMode.infiniteScroll && hasMore && (
-          <div
-            ref={observerTarget}
-            className="h-20 flex items-center justify-center text-sm text-muted-foreground"
-          >
-            Loading more characters...
-          </div>
-        )}
       </div>
+      <CheckEntries
+        characters={currentCharacters}
+        entry={(char) => (
+          <CharacterManifest
+            info={char}
+            status={getManifestStatus(allCharacters, char, inven, manifest)}
+          />
+        )}
+      />
+      {displayMode === DisplayMode.infiniteScroll && hasMore && (
+        <div ref={observerTarget} className="ae-dim">
+          Loading more characters...
+        </div>
+      )}
       {displayMode === DisplayMode.pagination && (
         <ListPagination page={page} setPage={setPage} totalPages={totalPages} />
       )}
-    </div>
+    </>
   );
 }
 

@@ -1,5 +1,4 @@
 import React from "react";
-import { Input } from "@/components/ui/input";
 import useFilterStore from "../../store/useFilterStore";
 
 interface SearchBoxInfo {
@@ -10,13 +9,14 @@ const SearchField: React.FC<SearchBoxInfo> = ({ label }) => {
   const { searchWord, setSearch } = useFilterStore();
 
   return (
-    <Input
+    <input
       id="search-input"
       type="search"
+      className="ae-field"
       value={searchWord}
       onChange={(e) => setSearch(e.target.value)}
       placeholder={label}
-      className="h-10"
+      aria-label={label}
     />
   );
 };

@@ -9,12 +9,9 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import AECheckMenu from "@/components/organisms/Menu";
 import NormalAnnounce from "@/components/atoms/button/NormalAnnounce";
 import ScrollTop from "@/components/atoms/button/ScrollTop";
-import { Button } from "@/components/ui/button";
-import { ArrowUp } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useEffect } from "react";
 import Swal from "sweetalert2";
-import { cn } from "@/lib/utils";
 import Footer from "@/components/atoms/Footer";
 
 export default function RootLayoutClient({
@@ -24,7 +21,7 @@ export default function RootLayoutClient({
 }) {
   const { theme, colorBlindMode } = useConfigStore();
   const { modalType } = useModalStore();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const queryClient = new QueryClient({
     defaultOptions: {
       queries: {
@@ -41,7 +38,8 @@ export default function RootLayoutClient({
     const timer = setTimeout(() => {
       const state = useConfigStore.getState();
       if (state.hasSeenTierIntro) return;
-      if (t("frontend.tier.intro.title") === "frontend.tier.intro.title") return;
+      if (t("frontend.tier.intro.title") === "frontend.tier.intro.title")
+        return;
       Swal.fire({
         title: t("frontend.tier.intro.title"),
         html: `<p style="font-size: 14px;">${t("frontend.tier.intro.desc")}</p>`,
@@ -68,6 +66,11 @@ export default function RootLayoutClient({
     }
   }, [theme]);
 
+  // The page's language, which screen readers and line breaking follow.
+  useEffect(() => {
+    document.documentElement.lang = i18n.resolvedLanguage ?? "en";
+  }, [i18n.resolvedLanguage]);
+
   useEffect(() => {
     if (colorBlindMode) {
       document.documentElement.classList.add("color-blind");
@@ -78,28 +81,12 @@ export default function RootLayoutClient({
 
   return (
     <QueryClientProvider client={queryClient}>
-      <div
-        className={cn(
-          "min-h-screen bg-background text-foreground flex flex-col"
-        )}
-      >
-        <GlobalModal type={modalType} />
-        <AECheckMenu />
-        <NormalAnnounce />
-        <div id="back-to-top-anchor" />
-        <div className="flex-1">{children}</div>
-        <Footer />
-        <ScrollTop>
-          <Button
-            size="icon"
-            variant="secondary"
-            className="rounded-full"
-            aria-label="scroll back to top"
-          >
-            <ArrowUp className="h-4 w-4" />
-          </Button>
-        </ScrollTop>
-      </div>
+      <GlobalModal type={modalType} />
+      <AECheckMenu />
+      <NormalAnnounce />
+      <div className="ae-shell">{children}</div>
+      <Footer />
+      <ScrollTop />
     </QueryClientProvider>
   );
 }

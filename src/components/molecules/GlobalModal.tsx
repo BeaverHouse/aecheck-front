@@ -2,7 +2,6 @@ import React from "react";
 import CharacterModal from "../atoms/character/Modal";
 import useModalStore from "../../store/useModalStore";
 import { ModalType } from "../../constants/enum";
-import FilterModal from "../atoms/FilterModal";
 import SettingsModal from "../atoms/SettingsModal";
 import Loading from "../atoms/Loading";
 import { useTranslation } from "react-i18next";
@@ -34,8 +33,6 @@ const GlobalModal: React.FC<GlobalModalProps> = ({ type }) => {
     switch (type) {
       case ModalType.character:
         return <CharacterModal />;
-      case ModalType.filter:
-        return <FilterModal />;
       case ModalType.settings:
         return <SettingsModal />;
       case ModalType.loading:

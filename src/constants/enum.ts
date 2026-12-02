@@ -42,7 +42,6 @@ export const AnalysisMenuOptions = {
 } as const;
 
 export const ModalType = {
-  filter: "filter",
   character: "character",
   settings: "settings",
   loading: "loading",

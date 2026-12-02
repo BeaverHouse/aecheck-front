@@ -19,14 +19,19 @@ function BuddyDashboard() {
 
   if (isPending) return <Loading />;
 
-  if (error) return <div className="text-destructive">An error has occurred: {error.message}</div>;
+  if (error)
+    return (
+      <div className="text-destructive">
+        An error has occurred: {error.message}
+      </div>
+    );
 
-  const allBuddies = [...(data as APIResponse<BuddyDetail[]>).data].sort((a, b) =>
-    t(a.id).localeCompare(t(b.id))
+  const allBuddies = [...(data as APIResponse<BuddyDetail[]>).data].sort(
+    (a, b) => t(a.id).localeCompare(t(b.id)),
   );
 
   const filteredBuddies = allBuddies.filter((b) =>
-    t(b.id).toLowerCase().includes(searchWord.toLowerCase())
+    t(b.id).toLowerCase().includes(searchWord.toLowerCase()),
   );
 
   const toggleSingleBuddy = (info: BuddyDetail) => {
@@ -40,16 +45,14 @@ function BuddyDashboard() {
   };
 
   return (
-    <div className="flex-grow px-4 py-2 overflow-auto">
-      <div className="grid grid-cols-[repeat(auto-fill,minmax(275px,400px))] gap-4 justify-center">
-        {filteredBuddies.map((info) => (
-          <BuddyCard
-            key={info.id}
-            info={info}
-            onClick={() => toggleSingleBuddy(info)}
-          />
-        ))}
-      </div>
+    <div className="ae-buddies">
+      {filteredBuddies.map((info) => (
+        <BuddyCard
+          key={info.id}
+          info={info}
+          onClick={() => toggleSingleBuddy(info)}
+        />
+      ))}
     </div>
   );
 }

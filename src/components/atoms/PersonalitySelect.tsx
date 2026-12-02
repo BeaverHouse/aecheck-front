@@ -4,9 +4,7 @@ import React, { useState } from "react";
 import useFilterStore from "../../store/useFilterStore";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
-import { Check, ChevronsUpDown, X } from "lucide-react";
-import { cn } from "@/lib/utils";
-import { Button } from "@/components/ui/button";
+import { ChevronDown, X } from "lucide-react";
 import {
   Command,
   CommandEmpty,
@@ -20,9 +18,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Label } from "@/components/ui/label";
 import { fetchAPI } from "../../util/api";
 
 interface MultiSelectProps {
@@ -54,54 +50,37 @@ const MultiSelect: React.FC<MultiSelectProps> = ({
   };
 
   return (
-    <div className="space-y-1.5">
-      <Label className="text-xs font-medium">{label}</Label>
+    <div className="ae-group">
+      <h2 className="ae-label">{label}</h2>
       <Popover open={open} onOpenChange={setOpen}>
-        <PopoverTrigger asChild>
-          <Button
-            variant="outline"
-            role="combobox"
-            aria-expanded={open}
-            className="w-full justify-between min-h-[36px] h-auto text-xs"
-          >
-            <div className="flex flex-wrap gap-1 flex-1">
-              {value.length === 0 ? (
-                <span className="text-muted-foreground text-xs">Select</span>
-              ) : (
-                value.map((item) => (
-                  <Badge
-                    key={item}
-                    variant="secondary"
-                    className="font-bold text-xs px-1.5 py-0.5"
-                  >
-                    {getOptionLabel(item)}
-                    <button
-                      className="ml-1 ring-offset-background rounded-full outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter") {
-                          handleRemove(item);
-                        }
-                      }}
-                      onMouseDown={(e) => {
-                        e.preventDefault();
-                        e.stopPropagation();
-                      }}
-                      onClick={(e) => {
-                        e.preventDefault();
-                        e.stopPropagation();
-                        handleRemove(item);
-                      }}
-                    >
-                      <X className="h-3 w-3 text-muted-foreground hover:text-foreground" />
-                    </button>
-                  </Badge>
-                ))
-              )}
-            </div>
-            <ChevronsUpDown className="h-4 w-4 shrink-0 opacity-50 ml-2" />
-          </Button>
+        <PopoverTrigger
+          role="combobox"
+          aria-expanded={open}
+          className="ae-key ae-key-wide"
+        >
+          Select
+          <ChevronDown />
         </PopoverTrigger>
-        <PopoverContent className="w-[var(--radix-popover-trigger-width)] p-0" align="start">
+        {value.length > 0 && (
+          <div className="ae-bar">
+            {value.map((item) => (
+              <span
+                key={item}
+                className="ae-tag inline-flex items-center gap-1"
+              >
+                {getOptionLabel(item)}
+                <button
+                  type="button"
+                  aria-label={`Remove ${getOptionLabel(item)}`}
+                  onClick={() => handleRemove(item)}
+                >
+                  <X className="h-3 w-3" />
+                </button>
+              </span>
+            ))}
+          </div>
+        )}
+        <PopoverContent align="start">
           <Command>
             <CommandInput placeholder="Search..." />
             <CommandList onWheel={(e) => e.stopPropagation()}>
@@ -112,13 +91,8 @@ const MultiSelect: React.FC<MultiSelectProps> = ({
                     key={option}
                     value={getOptionLabel(option)}
                     onSelect={() => handleSelect(option)}
+                    data-state={value.includes(option) ? "checked" : undefined}
                   >
-                    <Check
-                      className={cn(
-                        "mr-2 h-4 w-4",
-                        value.includes(option) ? "opacity-100" : "opacity-0"
-                      )}
-                    />
                     {getOptionLabel(option)}
                   </CommandItem>
                 ))}
@@ -152,10 +126,15 @@ const PersonalitySelect: React.FC = () => {
       </div>
     );
 
-  if (error) return <div className="text-destructive text-xs">An error has occurred: {error.message}</div>;
+  if (error)
+    return (
+      <div className="text-destructive text-xs">
+        An error has occurred: {error.message}
+      </div>
+    );
 
   const personalities = (data as APIResponse<IDInfo[]>).data.map(
-    (info) => info.id
+    (info) => info.id,
   );
 
   return (

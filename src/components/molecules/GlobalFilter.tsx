@@ -1,33 +1,31 @@
 import React from "react";
-import useModalStore from "../../store/useModalStore";
-import { Filter } from "lucide-react";
-import { ModalType, CheckMenuOptions } from "../../constants/enum";
+import { Funnel } from "lucide-react";
+import { CheckMenuOptions } from "../../constants/enum";
 import SearchField from "../atoms/SearchField";
 import { useTranslation } from "react-i18next";
-import { Button } from "@/components/ui/button";
 
 interface GlobalFilterProps {
   type: CheckMenuOptions;
+  /** Opens the filter where the window is too narrow to keep it beside the list. */
+  onOpenFilter?: () => void;
 }
 
-const GlobalFilter: React.FC<GlobalFilterProps> = ({ type }) => {
-  const setModal = useModalStore((state) => state.setModal);
+const GlobalFilter: React.FC<GlobalFilterProps> = ({ type, onOpenFilter }) => {
   const { t } = useTranslation();
   return (
-    <div className="w-full max-w-[600px] flex items-center mx-auto mb-2 justify-center gap-2 px-4">
-      {type !== CheckMenuOptions.buddies && (
-        <Button
-          variant="outline"
-          onClick={() => setModal(ModalType.filter)}
-          className="h-10 shrink-0 px-3 text-foreground"
+    <div className="ae-find">
+      {onOpenFilter && (
+        <button
+          type="button"
+          className="ae-key ae-key-square ae-rail-open"
+          aria-label={t("filter.button")}
+          title={t("filter.button")}
+          onClick={onOpenFilter}
         >
-          <Filter />
-          {t("filter.button")}
-        </Button>
+          <Funnel />
+        </button>
       )}
-      <div className="min-w-0 flex-grow">
-        <SearchField label={t(`frontend.search.label.${type}`)} />
-      </div>
+      <SearchField label={t(`frontend.search.label.${type}`)} />
     </div>
   );
 };

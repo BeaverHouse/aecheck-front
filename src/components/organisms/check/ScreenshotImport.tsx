@@ -12,7 +12,6 @@ import type {
 } from "../../../util/portraitMatch.worker";
 import CharacterAvatar from "../../atoms/character/Avatar";
 import { cn } from "@/lib/utils";
-import { Button, buttonVariants } from "@/components/ui/button";
 import { useAddInven } from "../../../hooks/useAddInven";
 import {
   Dialog,
@@ -177,12 +176,7 @@ function ScreenshotReader({ allCharacters, onApply }: ReaderProps) {
 
   if (!job)
     return (
-      <label
-        className={cn(
-          buttonVariants(),
-          "mx-auto cursor-pointer has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring",
-        )}
-      >
+      <label className="ae-key mx-auto has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-primary">
         <input
           type="file"
           accept="image/*"
@@ -205,7 +199,7 @@ function ScreenshotReader({ allCharacters, onApply }: ReaderProps) {
           value={progress.value}
           className="h-2 w-full overflow-hidden rounded-full [&::-moz-progress-bar]:bg-primary [&::-webkit-progress-bar]:bg-muted [&::-webkit-progress-value]:bg-primary"
         />
-        <p className="text-xs text-muted-foreground">{t("screenshot.wait")}</p>
+        <p className="ae-dim">{t("screenshot.wait")}</p>
       </div>
     );
 
@@ -222,7 +216,7 @@ function ScreenshotReader({ allCharacters, onApply }: ReaderProps) {
     <div className="space-y-4 text-foreground">
       {sure.length > 0 && (
         <section className="space-y-2">
-          <h3 className="text-sm font-semibold">{t("screenshot.sure")}</h3>
+          <h3 className="ae-label ae-part">{t("screenshot.sure")}</h3>
           <div className="grid grid-cols-[repeat(auto-fill,75px)] gap-4 p-2">
             {sure.map((pick) => (
               <label
@@ -262,10 +256,8 @@ function ScreenshotReader({ allCharacters, onApply }: ReaderProps) {
       )}
       {unsure.length > 0 && (
         <section className="space-y-2">
-          <h3 className="text-sm font-semibold">{t("screenshot.unsure")}</h3>
-          <p className="text-xs text-muted-foreground">
-            {t("screenshot.unsureDesc")}
-          </p>
+          <h3 className="ae-label ae-part">{t("screenshot.unsure")}</h3>
+          <p className="ae-dim">{t("screenshot.unsureDesc")}</p>
           {unsure.map((pick) => (
             <div key={pick.cell.id} className="flex items-center gap-3 p-2">
               <Crop {...pick} />
@@ -321,7 +313,7 @@ function ScreenshotReader({ allCharacters, onApply }: ReaderProps) {
       )}
       {unknown.length > 0 && (
         <section className="space-y-2">
-          <h3 className="text-sm font-semibold">{t("screenshot.unknown")}</h3>
+          <h3 className="ae-label ae-part">{t("screenshot.unknown")}</h3>
           <div className="flex flex-wrap gap-2 p-2">
             {unknown.map((pick, i) => (
               <Crop key={i} {...pick} />
@@ -329,13 +321,14 @@ function ScreenshotReader({ allCharacters, onApply }: ReaderProps) {
           </div>
         </section>
       )}
-      <Button
-        className="w-full"
+      <button
+        type="button"
+        className="ae-key w-full"
         disabled={chosen.length === 0}
         onClick={() => onApply(chosen)}
       >
         {t("screenshot.apply", { n: chosen.length })}
-      </Button>
+      </button>
     </div>
   );
 }
@@ -347,17 +340,14 @@ function ScreenshotImport({ allCharacters }: AnalysisProps) {
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        <Button
-          variant="outline"
-          aria-label={t("screenshot.title")}
-          className="h-9 shrink-0 rounded-full px-3 text-foreground"
-        >
-          <Camera />
-          {t("screenshot.button")}
-        </Button>
+      <DialogTrigger
+        className="ae-key ae-key-square"
+        aria-label={t("screenshot.button")}
+        title={t("screenshot.button")}
+      >
+        <Camera />
       </DialogTrigger>
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
+      <DialogContent data-read>
         <DialogHeader>
           <DialogTitle>{t("screenshot.title")}</DialogTitle>
           <DialogDescription>{t("screenshot.description")}</DialogDescription>

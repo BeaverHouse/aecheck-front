@@ -1,9 +1,9 @@
 // Google Analytics gtag
 interface Window {
   gtag?: (
-    command: 'event' | 'config' | 'js',
+    command: "event" | "config" | "js",
     targetId: string | Date,
-    config?: Record<string, unknown>
+    config?: Record<string, unknown>,
   ) => void;
   dataLayer?: unknown[];
 }
@@ -83,6 +83,15 @@ interface AnalysisProps {
   allCharacters: CharacterSummary[];
 }
 
+type ReportProps = AnalysisProps & {
+  /** The analysis's name, which the report carries in its head. */
+  title: string;
+  /** The key that picks the analysis, which stands in one row with its own options. */
+  menu: import("react").ReactNode;
+};
+
 type DashboardProps = AnalysisProps & {
   filteredCharacters: CharacterSummary[];
+  /** The tabs and the search, which stand in one row with the tab's own controls. */
+  bar: import("react").ReactNode;
 };

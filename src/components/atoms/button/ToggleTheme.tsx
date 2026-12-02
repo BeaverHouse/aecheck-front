@@ -1,23 +1,21 @@
 import { Sun, Moon } from "lucide-react";
 import useConfigStore from "../../../store/useConfigStore";
-import { Switch } from "@/components/ui/switch";
 import { ThemeOptions } from "../../../constants/enum";
 
 function ToggleThemeButton() {
   const { theme, toggleTheme } = useConfigStore();
+  const dark = theme === ThemeOptions.dark;
 
   return (
-    <div className="flex items-center justify-center gap-2">
-      <Sun className="w-5 h-5" />
-      <Switch
-        checked={theme === ThemeOptions.dark}
-        onCheckedChange={(checked) =>
-          toggleTheme(checked ? ThemeOptions.dark : ThemeOptions.light)
-        }
-        className="data-[state=checked]:bg-white/50 data-[state=checked]:border-white/70"
-      />
-      <Moon className="w-5 h-5" />
-    </div>
+    <button
+      type="button"
+      className="ae-key ae-key-square ae-theme"
+      aria-label="Dark Mode"
+      aria-pressed={dark}
+      onClick={() => toggleTheme(dark ? ThemeOptions.light : ThemeOptions.dark)}
+    >
+      {dark ? <Moon /> : <Sun />}
+    </button>
   );
 }
 

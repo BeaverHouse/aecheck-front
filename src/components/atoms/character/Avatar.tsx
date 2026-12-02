@@ -10,6 +10,7 @@ import {
 } from "../../../util/func";
 import { AECharacterStyles } from "../../../constants/enum";
 import { cn } from "@/lib/utils";
+import { useLongPress } from "../../../hooks/useLongPress";
 
 interface CharacterCheckProps {
   info: CharacterSummary;
@@ -17,6 +18,7 @@ interface CharacterCheckProps {
   disableGray?: boolean;
   disableTierRing?: boolean;
   onClick?: () => void;
+  onLongPress?: () => void;
 }
 
 const cdnURL = process.env.NEXT_PUBLIC_CDN_URL;
@@ -133,7 +135,9 @@ const CharacterAvatar: React.FC<CharacterCheckProps> = ({
   disableGray = false,
   disableTierRing = false,
   onClick,
+  onLongPress,
 }) => {
+  const longPress = useLongPress(onLongPress);
   const { inven, grasta, manifest, staralign, weaponTempering } =
     useCheckStore();
   const { showTierBadge, showRealName } = useConfigStore();
@@ -150,9 +154,10 @@ const CharacterAvatar: React.FC<CharacterCheckProps> = ({
   return (
     <div
       onClick={onClick}
+      {...longPress}
       data-capture-highlight={highlight}
       className={cn(
-        "relative h-[75px] w-[75px] cursor-pointer rounded-[3px]",
+        "relative h-[75px] w-[75px] cursor-pointer rounded-[3px] select-none [-webkit-touch-callout:none]",
         highlight && rings[highlight],
       )}
     >

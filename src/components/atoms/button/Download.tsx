@@ -2,7 +2,6 @@ import React from "react";
 import html2canvas from "html2canvas-pro";
 import { Download } from "lucide-react";
 import useModalStore from "../../../store/useModalStore";
-import { Button } from "@/components/ui/button";
 import { ModalType } from "../../../constants/enum";
 import withReactContent from "sweetalert2-react-content";
 import Swal from "sweetalert2";
@@ -12,34 +11,54 @@ import { isIOS } from "react-device-detect";
 
 const AnnounceSwal = withReactContent(Swal);
 
-const DESKTOP_CAPTURE_WIDTH = 1200;
 const CAPTURE_SCALE = 1.1;
 
 /**
- * Copies the picture each image already shows into a canvas the capture can draw
- * without loading anything.
+ * Puts the picture each image already shows into the clone as data, so the capture loads
+ * nothing.
  *
- * html2canvas reloads every image by address instead of reusing the decoded one, and it
- * tears its clone down while those loads are still running: a capture holding 250 images
- * lost about 150 of them and the matching character cards came out blank, while one
- * holding 32 lost none. A canvas needs no loading, which is also why the images carry
- * crossOrigin="anonymous": a canvas holding a plain cross-origin picture taints the
- * capture and blocks the export.
+ * The capture is drawn by the browser from an SVG image of the clone, and an SVG image
+ * loads nothing from another address. Reloading by address also lost pictures before: a
+ * capture holding 250 images lost about 150 of them. The images carry
+ * crossOrigin="anonymous" because a canvas holding a plain cross-origin picture cannot be
+ * read back as data.
  */
-const replaceImagesWithCanvas = (source: HTMLElement, clone: HTMLElement) => {
+const inlineImages = (source: HTMLElement, clone: HTMLElement) => {
   const originals = source.querySelectorAll("img");
   clone.querySelectorAll("img").forEach((image, index) => {
     const original = originals[index];
     if (!original?.naturalWidth) return;
 
-    const canvas = image.ownerDocument.createElement("canvas");
+    const canvas = document.createElement("canvas");
     canvas.width = original.naturalWidth;
     canvas.height = original.naturalHeight;
     canvas.getContext("2d")?.drawImage(original, 0, 0);
-    canvas.className = image.className;
-    canvas.style.cssText = image.style.cssText;
-    image.replaceWith(canvas);
+    image.parentElement?.querySelectorAll("source").forEach((s) => s.remove());
+    image.removeAttribute("srcset");
+    image.src = canvas.toDataURL();
   });
+};
+
+/**
+ * Moves the element that stands for each ::after to the end of its parent.
+ *
+ * The clone turns ::before and ::after into elements but adds the ::after one ahead of the
+ * children it then copies, so a rule after a title stood before the title.
+ */
+const moveAfterToEnd = (clone: HTMLElement) => {
+  clone
+    .querySelectorAll(
+      ":not(html2canvaspseudoelement)[class~='___html2canvas___pseudoelement_after']",
+    )
+    .forEach((parent) => {
+      const pseudos = parent.querySelectorAll(
+        ":scope > html2canvaspseudoelement",
+      );
+      const hasBefore = parent.classList.contains(
+        "___html2canvas___pseudoelement_before",
+      );
+      parent.append(pseudos[hasBefore ? 1 : 0]);
+    });
 };
 
 interface DownloadProps {
@@ -55,7 +74,7 @@ interface DownloadProps {
  * @param tag
  */
 const DownloadButton: React.FC<DownloadProps> = ({ tag }) => {
-  const { i18n } = useTranslation();
+  const { t, i18n } = useTranslation();
   const setModal = useModalStore((state) => state.setModal);
   const hideModal = useModalStore((state) => state.hideModal);
 
@@ -64,40 +83,47 @@ const DownloadButton: React.FC<DownloadProps> = ({ tag }) => {
     if (!element) return;
 
     // GA4 다운로드 이벤트 추적
-    if (typeof window !== 'undefined' && window.gtag) {
-      window.gtag('event', 'download_image', {
-        event_category: 'engagement',
+    if (typeof window !== "undefined" && window.gtag) {
+      window.gtag("event", "download_image", {
+        event_category: "engagement",
         event_label: tag,
       });
     }
 
     setModal(ModalType.loading);
-    const originalWidth = element.style.width;
-    const originalMaxWidth = element.style.maxWidth;
     try {
       // Detect dark mode and set appropriate background color
-      const isDark = document.documentElement.classList.contains('dark');
+      const isDark = document.documentElement.classList.contains("dark");
 
-      // The avatar grid fills its container, so a phone keeps its narrow column count
-      // unless the element is widened to the desktop layout before it is measured.
-      if (tag === "ae-wrapper") {
-        element.style.width = `${DESKTOP_CAPTURE_WIDTH}px`;
-        element.style.maxWidth = "none";
-      }
+      // A report saved as an image keeps its own width, so it is the same from any window.
+      element.toggleAttribute("data-export", true);
 
       const captureWidth = element.scrollWidth;
       const captureHeight = element.scrollHeight;
 
       const canvas = await html2canvas(element, {
         scale: CAPTURE_SCALE,
+        // The browser draws the report itself: html2canvas's own drawing has no mask,
+        // clip-path or scale, which the report's cat, title tab and rules use.
+        foreignObjectRendering: true,
         allowTaint: true,
         useCORS: true,
         width: captureWidth,
         height: captureHeight,
-        backgroundColor: isDark ? '#171717' : '#ffffff',
-        ignoreElements: (element) => element.id === "downloader",
+        backgroundColor: isDark ? "#171717" : "#ffffff",
         onclone: (_: Document, clonedElement: HTMLElement) => {
-          replaceImagesWithCanvas(element, clonedElement);
+          inlineImages(element, clonedElement);
+          moveAfterToEnd(clonedElement);
+
+          // The browser's drawing moves the image by the element's place on the page, though
+          // the element it draws already stands at the image's corner; at the page's corner
+          // there is nothing to move.
+          Object.assign(clonedElement.style, {
+            position: "absolute",
+            left: "0",
+            top: "0",
+            margin: "0",
+          });
 
           clonedElement.style.width = `${captureWidth}px`;
           clonedElement.style.height = `${captureHeight}px`;
@@ -122,26 +148,34 @@ const DownloadButton: React.FC<DownloadProps> = ({ tag }) => {
           ];
 
           highlights.forEach(({ selector, border }) => {
-            clonedElement.querySelectorAll<HTMLElement>(selector).forEach((highlighted) => {
-              highlighted.style.setProperty("box-shadow", "none", "important");
-              const position = highlighted.ownerDocument.defaultView
-                ?.getComputedStyle(highlighted).position;
-              if (!position || position === "static") {
-                highlighted.style.position = "relative";
-              }
+            clonedElement
+              .querySelectorAll<HTMLElement>(selector)
+              .forEach((highlighted) => {
+                highlighted.style.setProperty(
+                  "box-shadow",
+                  "none",
+                  "important",
+                );
+                const position =
+                  highlighted.ownerDocument.defaultView?.getComputedStyle(
+                    highlighted,
+                  ).position;
+                if (!position || position === "static") {
+                  highlighted.style.position = "relative";
+                }
 
-              const overlay = highlighted.ownerDocument.createElement("div");
-              Object.assign(overlay.style, {
-                position: "absolute",
-                inset: "0",
-                border,
-                borderRadius: "inherit",
-                boxSizing: "border-box",
-                pointerEvents: "none",
-                zIndex: "5",
+                const overlay = highlighted.ownerDocument.createElement("div");
+                Object.assign(overlay.style, {
+                  position: "absolute",
+                  inset: "0",
+                  border,
+                  borderRadius: "inherit",
+                  boxSizing: "border-box",
+                  pointerEvents: "none",
+                  zIndex: "5",
+                });
+                highlighted.appendChild(overlay);
               });
-              highlighted.appendChild(overlay);
-            });
           });
         },
       });
@@ -158,65 +192,85 @@ const DownloadButton: React.FC<DownloadProps> = ({ tag }) => {
           showCancelButton: true,
         }).then(async (result) => {
           if (result.isConfirmed) {
-            canvas.toBlob(async (blob) => {
-              try {
-                if (!blob) {
+            canvas.toBlob(
+              async (blob) => {
+                try {
+                  if (!blob) {
+                    hideModal();
+                    return Swal.fire({
+                      icon: "error",
+                      text: "Image error",
+                      width: 280,
+                      timer: 1500,
+                      showConfirmButton: false,
+                    });
+                  }
+
+                  const formData = new FormData();
+                  const fileName = `${Date.now().toString()}.jpg`;
+                  formData.append("file", blob, fileName);
+                  formData.append("upload_path", "user-image");
+
+                  const uploadURL = `https://api.tinyclover.com/file-manager/v1/files/upload`;
+                  const res = await fetch(uploadURL, {
+                    method: "POST",
+                    headers: {
+                      "X-Access-Token": process.env.NEXT_PUBLIC_API_KEY!,
+                    },
+                    body: formData,
+                    signal: AbortSignal.timeout(15000),
+                  });
+                  const response = (await res.json()) as APIResponse<{
+                    file_name: string;
+                    file_size: number;
+                    file_url: string;
+                    s3_path: string;
+                  }>;
+                  const link = document.createElement("a");
+
+                  document.body.appendChild(link);
+
+                  link.href = response.data.file_url;
+                  link.target = "_blank";
+                  link.rel = "noopener noreferrer";
+                  link.click();
                   hideModal();
-                  return Swal.fire({ icon: "error", text: "Image error", width: 280, timer: 1500, showConfirmButton: false });
+                } catch {
+                  hideModal();
+                  AnnounceSwal.fire({
+                    icon: "error",
+                    title: "Image Upload Error",
+                    text: "Please try again later.",
+                    confirmButtonText: "Ok",
+                  });
                 }
-
-                const formData = new FormData();
-                const fileName = `${Date.now().toString()}.jpg`;
-                formData.append("file", blob, fileName);
-                formData.append("upload_path", "user-image");
-
-                const uploadURL = `https://api.tinyclover.com/file-manager/v1/files/upload`;
-                const res = await fetch(uploadURL, {
-                  method: "POST",
-                  headers: {
-                    "X-Access-Token": process.env.NEXT_PUBLIC_API_KEY!,
-                  },
-                  body: formData,
-                  signal: AbortSignal.timeout(15000),
-                });
-                const response = (await res.json()) as APIResponse<{
-                  file_name: string;
-                  file_size: number;
-                  file_url: string;
-                  s3_path: string;
-                }>;
-                const link = document.createElement("a");
-
-                document.body.appendChild(link);
-
-                link.href = response.data.file_url;
-                link.target = "_blank";
-                link.rel = "noopener noreferrer";
-                link.click();
-                hideModal();
-              } catch {
-                hideModal();
-                AnnounceSwal.fire({
-                  icon: "error",
-                  title: "Image Upload Error",
-                  text: "Please try again later.",
-                  confirmButtonText: "Ok",
-                });
-              }
-            }, "image/jpeg", 0.95);
+              },
+              "image/jpeg",
+              0.95,
+            );
           } else {
             hideModal();
           }
         });
       } else {
-        canvas.toBlob((blob) => {
-          if (!blob) {
+        canvas.toBlob(
+          (blob) => {
+            if (!blob) {
+              hideModal();
+              return Swal.fire({
+                icon: "error",
+                text: "Image error",
+                width: 280,
+                timer: 1500,
+                showConfirmButton: false,
+              });
+            }
+            saveAs(blob, `${Date.now().toString()}${isIOS ? "" : ".jpg"}`);
             hideModal();
-            return Swal.fire({ icon: "error", text: "Image error", width: 280, timer: 1500, showConfirmButton: false });
-          }
-          saveAs(blob, `${Date.now().toString()}${isIOS ? "" : ".jpg"}`);
-          hideModal();
-        }, "image/jpeg", 0.95);
+          },
+          "image/jpeg",
+          0.95,
+        );
       }
     } catch {
       hideModal();
@@ -227,22 +281,15 @@ const DownloadButton: React.FC<DownloadProps> = ({ tag }) => {
         confirmButtonText: "Ok",
       });
     } finally {
-      element.style.width = originalWidth;
-      element.style.maxWidth = originalMaxWidth;
+      element.toggleAttribute("data-export", false);
     }
   };
 
   return (
-    <Button
-      variant="secondary"
-      size="icon"
-      aria-label="Download Button"
-      id="downloader"
-      onClick={handleSaveClick}
-      className="m-0.5 mr-1 ml-2 min-w-10 min-h-10 rounded-full"
-    >
-      <Download className="w-5 h-5" />
-    </Button>
+    <button type="button" className="ae-key" onClick={handleSaveClick}>
+      <Download />
+      {t("frontend.download.save")}
+    </button>
   );
 };
 

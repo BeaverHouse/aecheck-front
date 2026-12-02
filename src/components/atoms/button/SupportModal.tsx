@@ -9,7 +9,6 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
 import { Heart, Mail } from "lucide-react";
 
 function KakaoIcon({ className }: { className?: string }) {
@@ -35,55 +34,53 @@ export function SupportModal({ children }: SupportModalProps) {
   return (
     <Dialog>
       <DialogTrigger asChild>{children}</DialogTrigger>
-      <DialogContent aria-describedby={undefined} className="max-w-sm">
+      <DialogContent aria-describedby={undefined}>
         <DialogHeader>
           <DialogTitle>{t("support.title")}</DialogTitle>
         </DialogHeader>
 
-        <div className="space-y-4 pt-1">
-          <ul className="space-y-1 text-sm text-muted-foreground">
-            <li>{t("support.desc1")}</li>
-            <li>{t("support.desc2")}</li>
-            <li>{t("support.desc3")}</li>
-            <li className="flex items-center gap-1">
-              {t("support.desc4")}
-              <a
-                href="mailto:haulrest@gmail.com"
-                className="inline-flex items-center gap-1 text-foreground underline underline-offset-2 hover:text-primary"
-              >
-                <Mail className="w-3 h-3" />
-                {t("support.desc4.mail")}
-              </a>
-              {t("support.desc4.suffix")}
-            </li>
-          </ul>
+        <ul className="ae-dim grid gap-1">
+          <li>{t("support.desc1")}</li>
+          <li>{t("support.desc2")}</li>
+          <li>{t("support.desc3")}</li>
+          <li className="flex items-center gap-1">
+            {t("support.desc4")}
+            <a
+              href="mailto:haulrest@gmail.com"
+              className="ae-link inline-flex items-center gap-1"
+            >
+              <Mail className="w-3 h-3" />
+              {t("support.desc4.mail")}
+            </a>
+            {t("support.desc4.suffix")}
+          </li>
+        </ul>
 
-          <div className="flex items-center justify-center gap-4 pt-2">
-            <a
-              href="https://buymeacoffee.com/haulrest"
-              target="_blank"
-              rel="noreferrer"
-              className="w-12 h-12 rounded-full overflow-hidden"
-              title="Buy me a coffee"
-            >
-              <Image
-                src="/bmc-button.png"
-                alt="Buy me a coffee"
-                width={48}
-                height={48}
-                className="w-full h-full object-cover"
-              />
-            </a>
-            <a
-              href="https://open.kakao.com/o/s8dGffci"
-              target="_blank"
-              rel="noreferrer"
-              className="w-12 h-12 rounded-full bg-[#FEE500] hover:bg-[#F5DC00] flex items-center justify-center transition-colors"
-              title="카카오 오픈채팅"
-            >
-              <KakaoIcon className="w-7 h-7 text-[#391B1B]" />
-            </a>
-          </div>
+        <div className="ae-sites">
+          <a
+            href="https://buymeacoffee.com/haulrest"
+            target="_blank"
+            rel="noreferrer"
+            className="ae-site overflow-hidden"
+            title="Buy me a coffee"
+          >
+            <Image
+              src="/bmc-button.png"
+              alt="Buy me a coffee"
+              width={48}
+              height={48}
+              className="w-full h-full object-cover"
+            />
+          </a>
+          <a
+            href="https://open.kakao.com/o/s8dGffci"
+            target="_blank"
+            rel="noreferrer"
+            className="ae-site bg-[#FEE500] flex items-center justify-center"
+            title="카카오 오픈채팅"
+          >
+            <KakaoIcon className="w-7 h-7 text-[#391B1B]" />
+          </a>
         </div>
       </DialogContent>
     </Dialog>
@@ -95,10 +92,10 @@ export function SupportButton() {
 
   return (
     <SupportModal>
-      <Button variant="ghost" size="sm" className="gap-1.5 text-muted-foreground hover:text-foreground">
-        <Heart className="w-4 h-4 text-red-500" />
+      <button type="button" className="ae-key" data-heart>
+        <Heart />
         {t("support.button")}
-      </Button>
+      </button>
     </SupportModal>
   );
 }

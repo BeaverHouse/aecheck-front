@@ -1,4 +1,4 @@
-import InvenFilterButton from "../../atoms/button/InvenFilter";
+import { Fragment } from "react";
 import { useTranslation } from "react-i18next";
 import useFilterStore from "../../../store/useFilterStore";
 import useCheckStore from "../../../store/useCheckStore";
@@ -6,6 +6,7 @@ import {
   createCharacterSorter,
   getNumber,
   getInvenStatus,
+  isUpdatedInWeeks,
 } from "../../../util/func";
 import {
   AECharacterStyles,
@@ -20,14 +21,19 @@ import Swal from "sweetalert2";
 import { usePagination, getItemsPerPage } from "../../../hooks/usePagination";
 import ListPagination from "@/components/molecules/ListPagination";
 import { useAddInven } from "../../../hooks/useAddInven";
+import { useRemoveInven } from "../../../hooks/useRemoveInven";
 import ScreenshotImport from "./ScreenshotImport";
 import { CheckCheck, Eraser } from "lucide-react";
 import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import BulkActionsMenu from "@/components/molecules/BulkActionsMenu";
 
+// A ☆4 with no ☆5 version: it is listed and opens its details, and has no ownership.
+const isViewOnly = (char: CharacterSummary) => getNumber(char) >= 1000;
+
 function CharacterDashboard({
   allCharacters,
   filteredCharacters,
+  bar,
 }: DashboardProps) {
   const { t, i18n } = useTranslation();
   const { invenStatusFilter } = useFilterStore();
@@ -35,15 +41,23 @@ function CharacterDashboard({
   const { popupOnCheck, displayMode, showRealName } = useConfigStore();
   const setModal = useModalStore((state) => state.setModal);
 
+  const sorter = createCharacterSorter(t, i18n.language, showRealName);
   const targetCharacters = filteredCharacters
     .filter(
       (char) =>
-        getNumber(char) < 1000 &&
+        !isViewOnly(char) &&
         invenStatusFilter.includes(getInvenStatus(allCharacters, char, inven)),
     )
-    .sort(createCharacterSorter(t, i18n.language, showRealName));
+    .sort(sorter);
+  const listedCharacters = [
+    ...targetCharacters,
+    ...filteredCharacters.filter(isViewOnly).sort(sorter),
+  ];
 
   const addInven = useAddInven(allCharacters);
+  const removeSingleInven = useRemoveInven(allCharacters);
+  const showDetail = (char: CharacterSummary) =>
+    setModal(ModalType.character, char.id);
 
   const addSingleInven = (char: CharacterSummary) => {
     addInven([char]);
@@ -53,26 +67,7 @@ function CharacterDashboard({
       (popupOnCheck === PopupOnCheckOptions.fourOnly &&
         char.style === AECharacterStyles.four)
     ) {
-      setModal(ModalType.character, char.id);
-    }
-  };
-
-  const removeSingleInven = (char: CharacterSummary) => {
-    const removeCharIds = [getNumber(char)];
-
-    const isFourStar = char.style === AECharacterStyles.four;
-    const NSChar = allCharacters.find(
-      (c) => c.code === char.code && c.style === AECharacterStyles.normal,
-    );
-
-    if (isFourStar && NSChar) {
-      removeCharIds.push(getNumber(NSChar));
-    }
-
-    setInven(inven.filter((i) => !removeCharIds.includes(i)));
-
-    if (char.buddy) {
-      setBuddy(buddy.filter((b) => b !== getNumber(char.buddy!)));
+      showDetail(char);
     }
   };
 
@@ -166,54 +161,91 @@ function CharacterDashboard({
     getCurrentItems,
     hasMore,
   } = usePagination<CharacterSummary>({
-    totalItems: targetCharacters.length,
+    totalItems: listedCharacters.length,
     displayMode,
     itemsPerPage,
     dependencies: [filteredCharacters, invenStatusFilter],
   });
 
-  const currentCharacters = getCurrentItems(targetCharacters);
+  // What is in view, in the list's own order: the recent, the rest, then
+  // the ☆4 with no ☆5, which have no ownership to check.
+  const currentCharacters = getCurrentItems(listedCharacters);
+  const isRecent = (char: CharacterSummary) =>
+    isUpdatedInWeeks(char.updateDate || char.lastUpdated);
+  const parts = [
+    {
+      title: t("check.recent"),
+      note: t("check.pressNote"),
+      members: currentCharacters.filter(
+        (char) => !isViewOnly(char) && isRecent(char),
+      ),
+    },
+    {
+      title: t("filter.all"),
+      note: t("check.pressNote"),
+      members: currentCharacters.filter(
+        (char) => !isViewOnly(char) && !isRecent(char),
+      ),
+    },
+    {
+      title: t("check.fourOnly"),
+      note: t("check.viewOnlyNote"),
+      members: currentCharacters.filter(isViewOnly),
+    },
+  ].filter((part) => part.members.length > 0);
 
   return (
-    <div className="w-full h-full flex flex-col">
-      <div className="flex flex-wrap items-center justify-center gap-2 px-4">
-        <InvenFilterButton />
-        <ScreenshotImport allCharacters={allCharacters} />
-        <BulkActionsMenu>
-          <DropdownMenuItem onSelect={checkAll}>
-            <CheckCheck />
-            CHECK ALL
-          </DropdownMenuItem>
-          <DropdownMenuItem onSelect={uncheckAll}>
-            <Eraser />
-            CLEAR ALL
-          </DropdownMenuItem>
-        </BulkActionsMenu>
-      </div>
-      <div className="flex-grow overflow-auto px-4 py-3">
-        <div className="grid grid-cols-[repeat(auto-fill,minmax(75px,1fr))] gap-6">
-          {currentCharacters.map((char) => (
-            <CharacterAvatar
-              key={`char-${char.id}`}
-              info={char}
-              disableShadow={false}
-              onClick={() => toggleSingleInven(char)}
-            />
-          ))}
+    <>
+      <div className="ae-bar">
+        {bar}
+        <div className="ae-actions">
+          <ScreenshotImport allCharacters={allCharacters} />
+          <BulkActionsMenu>
+            <DropdownMenuItem onSelect={checkAll}>
+              <CheckCheck />
+              CHECK ALL
+            </DropdownMenuItem>
+            <DropdownMenuItem onSelect={uncheckAll}>
+              <Eraser />
+              CLEAR ALL
+            </DropdownMenuItem>
+          </BulkActionsMenu>
         </div>
-        {displayMode === DisplayMode.infiniteScroll && hasMore && (
-          <div
-            ref={observerTarget}
-            className="h-20 flex items-center justify-center text-sm text-muted-foreground"
-          >
-            Loading more characters...
-          </div>
-        )}
       </div>
+      {parts.map((part, index) => (
+        <Fragment key={part.title}>
+          <h2 className="ae-label ae-part">
+            {part.title}
+            {/* What pressing does is said once, and again where it differs. */}
+            {(index === 0 || part.note !== parts[0].note) && (
+              <span className="ae-dim">{part.note}</span>
+            )}
+          </h2>
+          <div className="ae-tiles">
+            {part.members.map((char) => (
+              <CharacterAvatar
+                key={`char-${char.id}`}
+                info={char}
+                disableShadow={false}
+                disableGray={isViewOnly(char)}
+                onClick={() =>
+                  isViewOnly(char) ? showDetail(char) : toggleSingleInven(char)
+                }
+                onLongPress={() => showDetail(char)}
+              />
+            ))}
+          </div>
+        </Fragment>
+      ))}
+      {displayMode === DisplayMode.infiniteScroll && hasMore && (
+        <div ref={observerTarget} className="ae-dim">
+          Loading more characters...
+        </div>
+      )}
       {displayMode === DisplayMode.pagination && (
         <ListPagination page={page} setPage={setPage} totalPages={totalPages} />
       )}
-    </div>
+    </>
   );
 }
 
