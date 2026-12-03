@@ -1,6 +1,5 @@
 export const MenuOptions = {
   check: "check",
-  search: "search",
   analysis: "analysis",
   video: "video",
 } as const;

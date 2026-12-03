@@ -19,7 +19,6 @@ interface ConfigState {
   hasSeenTierIntro: boolean;
   lastCheckMenu: CheckMenuOptions;
   lastCheckTab: CheckTabOptions;
-  lastSearchMenu: CheckMenuOptions;
   lastAnalysisMenu: AnalysisMenuOptions;
   lastVideoBoss: string | null;
   videoShowOwned: boolean;
@@ -33,7 +32,6 @@ interface ConfigState {
   setHasSeenTierIntro: (seen: boolean) => void;
   updateLastCheckMenu: (option: CheckMenuOptions) => void;
   updateLastCheckTab: (option: CheckTabOptions) => void;
-  updateLastSearchMenu: (option: CheckMenuOptions) => void;
   updateLastAnalysisMenu: (option: AnalysisMenuOptions) => void;
   updateLastVideoBoss: (bossID: string) => void;
   setVideoShowOwned: (enabled: boolean) => void;
@@ -52,7 +50,6 @@ const useConfigStore = create(
       hasSeenTierIntro: false,
       lastCheckMenu: CheckMenuOptions.characters,
       lastCheckTab: CheckTabOptions.inven,
-      lastSearchMenu: CheckMenuOptions.characters,
       lastAnalysisMenu: AnalysisMenuOptions.stardream,
       lastVideoBoss: null,
       videoShowOwned: false,
@@ -66,7 +63,6 @@ const useConfigStore = create(
       setHasSeenTierIntro: (seen) => set({ hasSeenTierIntro: seen }),
       updateLastCheckMenu: (option) => set({ lastCheckMenu: option }),
       updateLastCheckTab: (option) => set({ lastCheckTab: option }),
-      updateLastSearchMenu: (option) => set({ lastSearchMenu: option }),
       updateLastAnalysisMenu: (option) => set({ lastAnalysisMenu: option }),
       updateLastVideoBoss: (bossID) => set({ lastVideoBoss: bossID }),
       setVideoShowOwned: (enabled) => set({ videoShowOwned: enabled }),

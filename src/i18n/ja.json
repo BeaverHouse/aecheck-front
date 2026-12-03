@@ -5,7 +5,6 @@
   "frontend.menu.check": "チェック",
   "frontend.menu.loader": "データ Save & Load",
   "frontend.menu.loader.description": "現在のデータを保存するか、新しいデータを挿入して下さい。",
-  "frontend.menu.search": "検索",
   "frontend.menu.video": "攻略動画 (β)",
   "frontend.menu.guide": "使い方ガイド",
   "frontend.server.error": "サーバーは現在オンラインでありません。開発者に報告してください。",

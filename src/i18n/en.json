@@ -5,7 +5,6 @@
   "frontend.menu.check": "Check",
   "frontend.menu.loader": "Data Save & Load",
   "frontend.menu.loader.description": "Save the current data or insert new data to textbox.",
-  "frontend.menu.search": "Search",
   "frontend.menu.video": "Videos (Beta)",
   "frontend.menu.guide": "Guide",
   "frontend.server.error": "Server is currently offline. Please report this issue to developer.",

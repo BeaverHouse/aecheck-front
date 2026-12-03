@@ -15,6 +15,17 @@ async function expectCharacterApiOK(page: Page) {
   expect(body.data.length).toBeGreaterThan(0);
 }
 
+// The tier intro opens half a second after load and hides the rest of the
+// page from roles, so a slow page loses its banner to it.
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() =>
+    localStorage.setItem(
+      "AE_CONFIG_V3_1",
+      JSON.stringify({ state: { hasSeenTierIntro: true }, version: 0 }),
+    ),
+  );
+});
+
 test("home renders with character API data", async ({ page }) => {
   const apiResponse = expectCharacterApiOK(page);
 
