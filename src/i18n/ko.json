@@ -8,6 +8,7 @@
   "frontend.menu.video": "영상관 (베타)",
   "frontend.menu.guide": "사용 가이드",
   "frontend.server.error": "서버가 연결되지 않았습니다. 관리자에게 문의하세요.",
+  "frontend.notFound": "페이지를 찾을 수 없습니다.",
   "frontend.manifest.weaponTempering": "무기 결실 현현",
   "frontend.filter.weaponTempering.has-weapon-tempering": "O",
   "frontend.filter.weaponTempering.no-weapon-tempering": "X",

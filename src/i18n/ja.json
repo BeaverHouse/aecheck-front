@@ -8,6 +8,7 @@
   "frontend.menu.video": "攻略動画 (β)",
   "frontend.menu.guide": "使い方ガイド",
   "frontend.server.error": "サーバーは現在オンラインでありません。開発者に報告してください。",
+  "frontend.notFound": "ページが見つかりません。",
   "frontend.manifest.weaponTempering": "結実",
   "frontend.filter.weaponTempering.has-weapon-tempering": "有",
   "frontend.filter.weaponTempering.no-weapon-tempering": "無",
