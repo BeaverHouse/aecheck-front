@@ -23,10 +23,10 @@ function DocumentPage({ name }: { name: string }) {
   if (isPending) return <Loading />;
 
   return (
-    <article className="mx-auto max-w-3xl space-y-3 px-4 py-6 text-foreground [&_details[open]]:space-y-3 [&_details]:rounded-[var(--radius-control)] [&_details]:px-3 [&_details]:py-2 [&_details]:shadow-[inset_0_0_0_1px_var(--border)] [&_h1]:text-2xl [&_h1]:font-bold [&_h2]:mt-8 [&_h2]:border-b [&_h2]:pb-1 [&_h2]:text-xl [&_h2]:font-semibold [&_h3]:mt-4 [&_h3]:font-semibold [&_img]:mx-auto [&_img]:block [&_img]:rounded-[var(--radius-control)] [&_img]:shadow-[var(--panel-shadow)] [&_li]:ml-5 [&_li]:list-disc [&_li]:text-sm [&_li]:leading-6 [&_ol>li]:list-decimal [&_p]:text-sm [&_p]:text-muted-foreground [&_summary]:cursor-pointer [&_summary]:text-sm [&_summary]:font-semibold">
+    <main className="mx-auto max-w-3xl space-y-3 px-4 py-6 text-foreground [&_details[open]]:space-y-3 [&_details]:rounded-[var(--radius-control)] [&_details]:px-3 [&_details]:py-2 [&_details]:shadow-[inset_0_0_0_1px_var(--border)] [&_h1]:text-2xl [&_h1]:font-bold [&_h2]:mt-8 [&_h2]:border-b [&_h2]:pb-1 [&_h2]:text-xl [&_h2]:font-semibold [&_h3]:mt-4 [&_h3]:font-semibold [&_img]:mx-auto [&_img]:block [&_img]:rounded-[var(--radius-control)] [&_img]:shadow-[var(--panel-shadow)] [&_li]:ml-5 [&_li]:list-disc [&_li]:text-sm [&_li]:leading-6 [&_ol>li]:list-decimal [&_p]:text-sm [&_p]:text-muted-foreground [&_summary]:cursor-pointer [&_summary]:text-sm [&_summary]:font-semibold">
       {/* Raw HTML lets a page fold its less needed parts into <details>. */}
       <ReactMarkdown rehypePlugins={[rehypeRaw]}>{data}</ReactMarkdown>
-    </article>
+    </main>
   );
 }
 

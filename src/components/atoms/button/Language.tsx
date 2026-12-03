@@ -7,7 +7,7 @@ function LanguageButton({ className }: { className?: string }) {
     <SingleToggleButtonGroup
       className={className}
       options={Object.values(LanguageOptions)}
-      // The browser reports a region as well, such as ko-KR.
+      // A language the site lacks, such as fr, resolves to en.
       value={i18n.resolvedLanguage as LanguageOptions}
       onChange={(lang) => i18n.changeLanguage(lang)}
       getLabel={(language) => language.toUpperCase()}

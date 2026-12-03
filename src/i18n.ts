@@ -31,12 +31,11 @@ const loadTranslationsFromAPI = async () => {
         const translations = (data as APIResponse<Map<string, string>>).data;
 
         // 기존 리소스와 병합
-        if (!i18n.hasResourceBundle(lang, 'translation')) {
-          i18n.addResourceBundle(lang, 'translation', translations, true, true);
+        if (!i18n.hasResourceBundle(lang, "translation")) {
+          i18n.addResourceBundle(lang, "translation", translations, true, true);
         } else {
-          i18n.addResources(lang, 'translation', translations);
+          i18n.addResources(lang, "translation", translations);
         }
-
       }
     } catch {
       // fallback to local translations
@@ -56,6 +55,8 @@ i18n
     supportedLngs: ["en", "ko", "ja"],
     load: "languageOnly", // ko-KR -> ko, en-US -> en, ja-JP -> ja
     nonExplicitSupportedLngs: true,
+    // Code that reads i18n.language compares it with ko, en or ja, so a region such as ko-KR is dropped.
+    detection: { convertDetectedLanguage: (lng: string) => lng.split("-")[0] },
     interpolation: {
       escapeValue: false,
     },
@@ -68,7 +69,7 @@ i18n
   });
 
 // 초기화 후 백엔드 번역 로드 (비동기, 병렬)
-if (typeof window !== 'undefined') {
+if (typeof window !== "undefined") {
   loadTranslationsFromAPI().then(() => {
     // 번역 로드 완료 후 현재 언어로 다시 렌더링
     i18n.changeLanguage(i18n.language);
