@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import CharacterDashboard from "../organisms/check/CharacterDashboard";
 import ManifestDashboard from "../organisms/check/ManifestDashboard";
@@ -9,13 +10,22 @@ import { CheckMenuOptions, CheckTabOptions } from "../../constants/enum";
 import GlobalFilter from "../molecules/GlobalFilter";
 import { useTranslation } from "react-i18next";
 import Loading from "../atoms/Loading";
-import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { fetchAPI } from "../../util/api";
 import { useCharacterFilter } from "../../hooks/useCharacterFilter";
+import FilterRail from "../atoms/FilterRail";
+import SingleToggleButtonGroup from "../atoms/SingleToggleButtonGroup";
+
+const dashboards = {
+  [CheckTabOptions.inven]: CharacterDashboard,
+  [CheckTabOptions.manifest]: ManifestDashboard,
+  [CheckTabOptions.grasta]: GrastaDashboard,
+  [CheckTabOptions.staralign]: StaralignDashboard,
+};
 
 function CheckPage() {
   const { lastCheckMenu, lastCheckTab, updateLastCheckTab } = useConfigStore();
   const { t } = useTranslation();
+  const [filterOpen, setFilterOpen] = useState(false);
   const matchesFilter = useCharacterFilter();
   const { isPending, data } = useQuery({
     queryKey: ["getCharacters", "v2"], // 캐시 무효화
@@ -27,51 +37,46 @@ function CheckPage() {
 
   if (isPending) return <Loading />;
 
+  if (lastCheckMenu === CheckMenuOptions.buddies) {
+    return (
+      <main className="ae-main">
+        <div className="ae-bar">
+          <GlobalFilter type={CheckMenuOptions.buddies} />
+        </div>
+        <BuddyDashboard />
+      </main>
+    );
+  }
+
   const allCharacters = (data as APIResponse<CharacterSummary[]>).data;
   const filteredCharacters = allCharacters.filter(matchesFilter);
+  const Dashboard = dashboards[lastCheckTab];
 
-  return lastCheckMenu === CheckMenuOptions.characters ? (
-    <div className="flex-grow flex flex-col pt-2 bg-background">
-      <GlobalFilter type={CheckMenuOptions.characters} />
-      <Tabs
-        value={lastCheckTab}
-        onValueChange={(v) => updateLastCheckTab(v as CheckTabOptions)}
-        className="w-full flex-grow flex flex-col"
-      >
-        <div className="flex justify-center w-full mb-2">
-          <TabsList className="inline-flex">
-            {Object.values(CheckTabOptions).map((option) => (
-              <TabsTrigger key={option} value={option}>
-                {t(`frontend.word.${option}`)}
-              </TabsTrigger>
-            ))}
-          </TabsList>
-        </div>
-        {Object.values(CheckTabOptions).map((option) => (
-          <TabsContent key={option} value={option} className="flex-grow">
-            {option === CheckTabOptions.inven && (
-              <CharacterDashboard {...{ allCharacters, filteredCharacters }} />
-            )}
-            {option === CheckTabOptions.manifest && (
-              <ManifestDashboard {...{ allCharacters, filteredCharacters }} />
-            )}
-            {option === CheckTabOptions.grasta && (
-              <GrastaDashboard {...{ allCharacters, filteredCharacters }} />
-            )}
-            {option === CheckTabOptions.staralign && (
-              <StaralignDashboard {...{ allCharacters, filteredCharacters }} />
-            )}
-          </TabsContent>
-        ))}
-      </Tabs>
-    </div>
-  ) : (
-    <div className="flex-grow flex flex-col pt-2 bg-background">
-      <GlobalFilter type={CheckMenuOptions.buddies} />
-      <div className="flex-grow overflow-auto">
-        <BuddyDashboard />
-      </div>
-    </div>
+  return (
+    <>
+      <FilterRail open={filterOpen} onClose={() => setFilterOpen(false)} />
+      <main className="ae-main">
+        <Dashboard
+          allCharacters={allCharacters}
+          filteredCharacters={filteredCharacters}
+          bar={
+            <>
+              <SingleToggleButtonGroup
+                className="ae-views"
+                options={Object.values(CheckTabOptions)}
+                value={lastCheckTab}
+                onChange={updateLastCheckTab}
+                getLabel={(option) => t(`frontend.word.${option}`)}
+              />
+              <GlobalFilter
+                type={CheckMenuOptions.characters}
+                onOpenFilter={() => setFilterOpen(true)}
+              />
+            </>
+          }
+        />
+      </main>
+    </>
   );
 }
 

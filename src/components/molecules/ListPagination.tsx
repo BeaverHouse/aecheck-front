@@ -1,11 +1,5 @@
 import type { Dispatch, SetStateAction } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import {
-  Pagination,
-  PaginationContent,
-  PaginationItem,
-} from "@/components/ui/pagination";
 
 interface ListPaginationProps {
   page: number;
@@ -30,51 +24,44 @@ export default function ListPagination({
   };
 
   return (
-    <Pagination className="py-4">
-      <PaginationContent className="gap-2">
-        <PaginationItem>
-          <Button
-            type="button"
-            variant="outline"
-            aria-label="Go to previous page"
-            disabled={page <= 1}
-            onClick={() => goTo(page - 1)}
-            className="px-3"
-          >
-            <ChevronLeft />
-            <span className="hidden sm:inline">Previous</span>
-          </Button>
-        </PaginationItem>
-        <PaginationItem className="min-w-16 text-center text-sm font-medium tabular-nums text-foreground sm:hidden">
-          {page} / {totalPages}
-        </PaginationItem>
+    <nav className="ae-pager" aria-label="pagination">
+      <button
+        type="button"
+        className="ae-key"
+        aria-label="Go to previous page"
+        disabled={page <= 1}
+        onClick={() => goTo(page - 1)}
+      >
+        <ChevronLeft />
+        <span className="ae-pager-word">Previous</span>
+      </button>
+      <span className="ae-pager-count">
+        {page} / {totalPages}
+      </span>
+      <span className="ae-pager ae-pager-numbers">
         {pages.map((pageNumber) => (
-          <PaginationItem key={pageNumber} className="hidden sm:block">
-            <Button
-              type="button"
-              variant={page === pageNumber ? "default" : "ghost"}
-              size="icon"
-              aria-current={page === pageNumber ? "page" : undefined}
-              onClick={() => goTo(pageNumber)}
-            >
-              {pageNumber}
-            </Button>
-          </PaginationItem>
-        ))}
-        <PaginationItem>
-          <Button
+          <button
+            key={pageNumber}
             type="button"
-            variant="outline"
-            aria-label="Go to next page"
-            disabled={page >= totalPages}
-            onClick={() => goTo(page + 1)}
-            className="px-3"
+            className="ae-key ae-key-square"
+            data-lit={page === pageNumber ? "" : undefined}
+            aria-current={page === pageNumber ? "page" : undefined}
+            onClick={() => goTo(pageNumber)}
           >
-            <span className="hidden sm:inline">Next</span>
-            <ChevronRight />
-          </Button>
-        </PaginationItem>
-      </PaginationContent>
-    </Pagination>
+            {pageNumber}
+          </button>
+        ))}
+      </span>
+      <button
+        type="button"
+        className="ae-key"
+        aria-label="Go to next page"
+        disabled={page >= totalPages}
+        onClick={() => goTo(page + 1)}
+      >
+        <span className="ae-pager-word">Next</span>
+        <ChevronRight />
+      </button>
+    </nav>
   );
 }

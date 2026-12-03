@@ -9,15 +9,15 @@ import {
   getStep,
 } from "../../../util/func";
 import CharacterStaralign from "../../molecules/character/Staralign";
-import StaralignFilterButton from "../../atoms/button/StaralignFilter";
-import InvenFilterButton from "../../atoms/button/InvenFilter";
 import { DisplayMode } from "../../../constants/enum";
 import { usePagination, getItemsPerPage } from "../../../hooks/usePagination";
 import ListPagination from "@/components/molecules/ListPagination";
+import { CheckEntries } from "@/components/molecules/CheckEntries";
 
 function StaralignDashboard({
   allCharacters,
   filteredCharacters,
+  bar,
 }: DashboardProps) {
   const { t, i18n } = useTranslation();
   const { inven, staralign } = useCheckStore();
@@ -55,30 +55,21 @@ function StaralignDashboard({
   const currentCharacters = getCurrentItems(targetCharacters);
 
   return (
-    <div className="w-full h-full flex flex-col">
-      <div className="flex items-center justify-center flex-wrap gap-2 px-4">
-        <StaralignFilterButton />
-        <InvenFilterButton />
-      </div>
-      <div className="flex-grow overflow-auto px-2">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 py-4">
-          {currentCharacters.map((char) => (
-            <CharacterStaralign key={`align-${char.id}`} {...char} />
-          ))}
+    <>
+      <div className="ae-bar">{bar}</div>
+      <CheckEntries
+        characters={currentCharacters}
+        entry={(char) => <CharacterStaralign {...char} />}
+      />
+      {displayMode === DisplayMode.infiniteScroll && hasMore && (
+        <div ref={observerTarget} className="ae-dim">
+          Loading more characters...
         </div>
-        {displayMode === DisplayMode.infiniteScroll && hasMore && (
-          <div
-            ref={observerTarget}
-            className="h-20 flex items-center justify-center text-sm text-muted-foreground"
-          >
-            Loading more characters...
-          </div>
-        )}
-      </div>
+      )}
       {displayMode === DisplayMode.pagination && (
         <ListPagination page={page} setPage={setPage} totalPages={totalPages} />
       )}
-    </div>
+    </>
   );
 }
 

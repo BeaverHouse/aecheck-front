@@ -9,10 +9,8 @@ import {
   getStep,
 } from "../../../util/func";
 import CharacterGrasta from "../../molecules/character/Grasta";
-import GrastaFilterButton from "../../atoms/button/GrastaFilter";
 import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import BulkActionsMenu from "@/components/molecules/BulkActionsMenu";
-import InvenFilterButton from "../../atoms/button/InvenFilter";
 import Swal from "sweetalert2";
 import {
   AECharacterStyles,
@@ -21,10 +19,12 @@ import {
 } from "../../../constants/enum";
 import { usePagination, getItemsPerPage } from "../../../hooks/usePagination";
 import ListPagination from "@/components/molecules/ListPagination";
+import { CheckEntries } from "@/components/molecules/CheckEntries";
 
 function GrastaDashboard({
   allCharacters,
   filteredCharacters,
+  bar,
 }: DashboardProps) {
   const { t, i18n } = useTranslation();
   const { inven, grasta, setGrasta } = useCheckStore();
@@ -112,43 +112,40 @@ function GrastaDashboard({
   const currentCharacters = getCurrentItems(targetCharacters);
 
   return (
-    <div className="w-full h-full flex flex-col">
-      <div className="flex items-center justify-center flex-wrap gap-2 px-4">
-        <GrastaFilterButton />
-        <InvenFilterButton />
-        <BulkActionsMenu>
-          {[0, 1, 2].map((step) => (
-            <DropdownMenuItem onSelect={() => changeAllGrasta(step)} key={step}>
-              <img
-                src={`${process.env.NEXT_PUBLIC_CDN_URL}/icon/grasta${step}.png`}
-                alt=""
-                width={24}
-                height={24}
-              />
-              {t("grasta.setAll", { label: t(`grasta.${step}`) })}
-            </DropdownMenuItem>
-          ))}
-        </BulkActionsMenu>
-      </div>
-      <div className="flex-grow overflow-auto px-2">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 py-4">
-          {currentCharacters.map((char) => (
-            <CharacterGrasta key={`grasta-${char.id}`} {...char} />
-          ))}
+    <>
+      <div className="ae-bar">
+        {bar}
+        <div className="ae-actions">
+          <BulkActionsMenu>
+            {[0, 1, 2].map((step) => (
+              <DropdownMenuItem
+                onSelect={() => changeAllGrasta(step)}
+                key={step}
+              >
+                <img
+                  src={`${process.env.NEXT_PUBLIC_CDN_URL}/icon/grasta${step}.png`}
+                  alt=""
+                  className="ae-icon"
+                />
+                {t("grasta.setAll", { label: t(`grasta.${step}`) })}
+              </DropdownMenuItem>
+            ))}
+          </BulkActionsMenu>
         </div>
-        {displayMode === DisplayMode.infiniteScroll && hasMore && (
-          <div
-            ref={observerTarget}
-            className="h-20 flex items-center justify-center text-sm text-muted-foreground"
-          >
-            Loading more characters...
-          </div>
-        )}
       </div>
+      <CheckEntries
+        characters={currentCharacters}
+        entry={(char) => <CharacterGrasta {...char} />}
+      />
+      {displayMode === DisplayMode.infiniteScroll && hasMore && (
+        <div ref={observerTarget} className="ae-dim">
+          Loading more characters...
+        </div>
+      )}
       {displayMode === DisplayMode.pagination && (
         <ListPagination page={page} setPage={setPage} totalPages={totalPages} />
       )}
-    </div>
+    </>
   );
 }
 

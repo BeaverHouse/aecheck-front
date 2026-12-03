@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
-import { MoreHorizontal } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Ellipsis } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -11,15 +10,11 @@ import {
 export default function BulkActionsMenu({ children }: { children: ReactNode }) {
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button
-          variant="outline"
-          size="icon"
-          className="h-9 w-9 shrink-0 rounded-full text-foreground"
-          aria-label="More actions"
-        >
-          <MoreHorizontal />
-        </Button>
+      <DropdownMenuTrigger
+        className="ae-key ae-key-square"
+        aria-label="More actions"
+      >
+        <Ellipsis />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">{children}</DropdownMenuContent>
     </DropdownMenu>

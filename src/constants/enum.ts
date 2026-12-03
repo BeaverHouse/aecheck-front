@@ -1,6 +1,5 @@
 export const MenuOptions = {
   check: "check",
-  search: "search",
   analysis: "analysis",
   video: "video",
 } as const;
@@ -42,7 +41,6 @@ export const AnalysisMenuOptions = {
 } as const;
 
 export const ModalType = {
-  filter: "filter",
   character: "character",
   settings: "settings",
   loading: "loading",

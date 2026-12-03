@@ -1,46 +1,26 @@
 import { useState, useEffect } from "react";
-import { cn } from "@/lib/utils";
+import { ArrowUp } from "lucide-react";
 
-interface ScrollTopProps {
-  children: React.ReactElement;
-}
-
-function ScrollTop({ children }: ScrollTopProps) {
+function ScrollTop() {
   const [isVisible, setIsVisible] = useState(false);
 
   useEffect(() => {
-    const toggleVisibility = () => {
-      if (window.scrollY > 100) {
-        setIsVisible(true);
-      } else {
-        setIsVisible(false);
-      }
-    };
+    const toggleVisibility = () => setIsVisible(window.scrollY > 100);
 
     window.addEventListener("scroll", toggleVisibility);
     return () => window.removeEventListener("scroll", toggleVisibility);
   }, []);
 
-  const handleClick = () => {
-    const anchor = document.querySelector("#back-to-top-anchor");
-    if (anchor) {
-      anchor.scrollIntoView({
-        block: "center",
-        behavior: "smooth",
-      });
-    }
-  };
-
   return (
-    <div
-      onClick={handleClick}
-      className={cn(
-        "fixed bottom-4 right-4 z-20 transition-opacity duration-200",
-        isVisible ? "opacity-100" : "opacity-0 pointer-events-none"
-      )}
+    <button
+      type="button"
+      className="ae-key ae-key-square ae-top"
+      aria-label="scroll back to top"
+      hidden={!isVisible}
+      onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
     >
-      {children}
-    </div>
+      <ArrowUp />
+    </button>
   );
 }
 

@@ -1,59 +1,44 @@
 import { useTranslation } from "react-i18next";
 import { RefreshCw, Mail, Info } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import LanguageButton from "../atoms/button/Language";
 
 function ErrorPage() {
   const { t } = useTranslation();
 
   return (
-    <div className="flex-grow overflow-auto flex flex-col items-center justify-center">
-      <h2 className="m-4 text-xl font-semibold">
-        {t("frontend.server.error")}
-      </h2>
+    <main className="ae-main justify-items-center">
+      <h1 className="ae-heading">{t("frontend.server.error")}</h1>
       <img src="/error.png" alt="error" className="w-[200px]" />
-      <div className="my-8 flex gap-4 flex-wrap justify-center">
-        <Button
-          variant="default"
+      <div className="ae-bar" data-middle>
+        <button
+          type="button"
+          className="ae-key"
           onClick={() => window.location.reload()}
-          className="flex items-center gap-2"
         >
           Refresh
-          <RefreshCw className="h-4 w-4" />
-        </Button>
-        <Button
-          variant="default"
-          asChild
+          <RefreshCw />
+        </button>
+        <a
+          className="ae-key"
+          href="https://status.haulrest.me/status/overall"
+          target="_blank"
+          rel="noopener noreferrer"
         >
-          <a
-            href="https://status.haulrest.me/status/overall"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex items-center gap-2"
-          >
-            API Status
-            <Info className="h-4 w-4" />
-          </a>
-        </Button>
-        <Button
-          variant="default"
-          asChild
+          API Status
+          <Info />
+        </a>
+        <a
+          className="ae-key"
+          href="mailto:haulrest@gmail.com"
+          target="_blank"
+          rel="noreferrer"
         >
-          <a
-            href="mailto:haulrest@gmail.com"
-            target="_blank"
-            rel="noreferrer"
-            className="flex items-center gap-2"
-          >
-            E-mail
-            <Mail className="h-4 w-4" />
-          </a>
-        </Button>
+          E-mail
+          <Mail />
+        </a>
       </div>
-      <div className="my-8">
-        <LanguageButton />
-      </div>
-    </div>
+      <LanguageButton />
+    </main>
   );
 }
 

@@ -1,0 +1,1216 @@
+/* Generated from design-systems/systems/aecheck/platforms/web/styles/components.css. */
+/* The parts every AE Check page is built from. Each is defined once, here, and has one look
+   wherever it stands; a page adds only what is its own. */
+
+/* A command or a choice among a few is a key: a face standing above its own side wall, over a
+   shadow on the ground. The element is the wall and ::before is the face. */
+.ae-key {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-sm);
+  height: var(--layout-control-height);
+  padding: 0 var(--space-md) var(--layout-key-edge);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: linear-gradient(to right, var(--key-edge-end), var(--key-edge) 8%, var(--key-edge) 92%, var(--key-edge-end));
+  box-shadow: 0 1px 2px var(--key-cast);
+  color: var(--foreground);
+  font: inherit;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.ae-key::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 var(--layout-key-edge);
+  z-index: -1;
+  border-radius: inherit;
+  background: linear-gradient(var(--key-top), var(--key-bottom));
+  box-shadow: inset 0 1px 0 var(--key-glint), inset 0 0 0 1px var(--border);
+}
+/* A key held down, or one that stays chosen, lights up and its face goes down over its wall.
+   The face keeps its top edge and its outline, so it lines up with a raised key beside it.
+   A key that cannot be pressed does not go down. */
+.ae-key:active:not(:disabled),
+.ae-key[data-lit] {
+  padding-bottom: calc(var(--layout-key-edge) - var(--layout-key-press));
+  color: var(--key-lit-foreground);
+}
+.ae-key:active:not(:disabled)::before,
+.ae-key[data-lit]::before {
+  bottom: calc(var(--layout-key-edge) - var(--layout-key-press));
+  background: linear-gradient(var(--key-lit-top), var(--key-lit-bottom));
+  /* A face pressed down catches no light on its top edge. */
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+/* A key that cannot be pressed yet fades. */
+.ae-key:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+/* A key that throws something away says so in the warning color. */
+.ae-key[data-danger] {
+  color: var(--destructive);
+}
+/* A key that asks for support stands out by its red heart. */
+.ae-key[data-heart] > svg {
+  color: var(--heart);
+  fill: currentColor;
+}
+/* A key that holds one mark and no words, square however crowded its row. */
+.ae-key-square {
+  flex: none;
+  width: var(--layout-control-height);
+  padding-inline: 0;
+}
+/* A key that fills its row, such as a selector: its value at the start, its arrow at the end. */
+.ae-key-wide {
+  width: 100%;
+  justify-content: space-between;
+}
+/* A key that opens a list: its name and value at the start, its arrow at the end. Under its
+   value it stacks the list's rows, out of sight and with room for a row's box, so the key is
+   as wide as the widest row and the list, which takes the key's width, holds each on one line. */
+.ae-select {
+  justify-content: space-between;
+}
+.ae-value {
+  display: inline-grid;
+}
+.ae-value > * {
+  grid-area: 1 / 1;
+  display: flex;
+  gap: var(--space-sm);
+}
+.ae-value > [aria-hidden] {
+  padding-left: calc(var(--line-12) + var(--space-sm) + 2 * var(--space-xs));
+  font-weight: 400;
+  visibility: hidden;
+}
+/* Keys that answer one question stand in a row and share its width; long names take a
+   second row. */
+.ae-keys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+.ae-keys > .ae-key {
+  flex: auto;
+}
+/* Keys of which exactly one is chosen join into one body. */
+/* Longer than its room, as in a narrow window, the body scrolls sideways instead of pushing
+   past the window; the room above and below keeps the keys' shadows and rings. */
+.ae-choice {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  max-width: 100%;
+  margin-block: calc(-1 * var(--space-xs));
+  padding-block: var(--space-xs);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.ae-choice > .ae-key {
+  border-radius: 0;
+}
+.ae-choice > .ae-key + .ae-key {
+  margin-left: -1px;
+}
+.ae-choice > :first-child {
+  border-start-start-radius: var(--radius-control);
+  border-end-start-radius: var(--radius-control);
+}
+.ae-choice > :last-child {
+  border-start-end-radius: var(--radius-control);
+  border-end-end-radius: var(--radius-control);
+}
+/* A mark that lies flat on what it sits on: the X that closes it, a link that leaves the site. */
+.ae-flat {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--layout-control-height);
+  height: var(--layout-control-height);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: none;
+  color: var(--muted-foreground);
+  font: inherit;
+  cursor: pointer;
+}
+/* The keyboard's place is ringed the same way on everything pressable. */
+.ae-key:focus-visible,
+.ae-flat:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+/* An icon, in-game or drawn, as tall as the line of text beside it; beside small text it is
+   as tall as that text's line. */
+.ae-icon,
+.ae-key svg,
+.ae-flat svg {
+  flex: none;
+  width: var(--line-14);
+  height: var(--line-14);
+}
+.ae-label svg,
+.ae-option svg,
+.ae-foot svg {
+  flex: none;
+  width: var(--line-12);
+  height: var(--line-12);
+}
+.ae-icon {
+  background: center / contain no-repeat;
+}
+.ae-dim {
+  color: var(--muted-foreground);
+  font-weight: 400;
+}
+.ae-link {
+  color: var(--primary);
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+/* Where a person types is cut into the surface instead. */
+.ae-field {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  height: var(--layout-control-height);
+  padding: 0 var(--space-md);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: var(--well);
+  box-shadow: inset 0 2px 3px var(--key-cast);
+  color: var(--foreground);
+  font: inherit;
+  white-space: nowrap;
+  overflow: hidden;
+}
+/* A field of several lines, such as saved data, keeps its lines as they are. */
+textarea.ae-field {
+  height: auto;
+  padding-block: var(--space-sm);
+  font: var(--type-12) / var(--line-12) ui-monospace, monospace;
+  white-space: pre;
+  overflow: auto;
+  resize: vertical;
+}
+.ae-field::placeholder {
+  color: var(--muted-foreground);
+}
+.ae-field:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+/* What is ticked, picked or switched is cut into the surface as a field is, and fills when on:
+   a box for one thing wanted or not, a dot for one of several, a switch for on or off. */
+.ae-check input,
+.ae-radio,
+.ae-switch {
+  appearance: none;
+  position: relative;
+  flex: none;
+  width: var(--line-12);
+  height: var(--line-12);
+  margin: 0;
+  background: var(--well);
+  box-shadow: inset 0 0 0 1px var(--rule), inset 0 1px 2px var(--key-cast);
+  cursor: pointer;
+}
+.ae-check {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+  min-height: var(--layout-control-height);
+  padding-right: var(--space-md);
+  cursor: pointer;
+}
+.ae-check input {
+  border-radius: var(--radius-tile);
+}
+.ae-check input:checked {
+  background: var(--primary);
+}
+.ae-check input:checked::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--primary-foreground);
+  mask: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'><path d='M20 6 9 17l-5-5'/></svg>") center / 75% no-repeat;
+}
+.ae-radio {
+  border-radius: 50%;
+}
+.ae-radio:checked {
+  background: radial-gradient(var(--primary-foreground) 30%, var(--primary) 35%);
+}
+/* The switch is a track as wide as a key is tall, and a knob that crosses it. */
+.ae-switch {
+  width: var(--layout-control-height);
+  height: var(--line-14);
+  border-radius: var(--line-14);
+}
+.ae-switch::before {
+  content: "";
+  position: absolute;
+  inset: var(--layout-key-edge) auto var(--layout-key-edge) var(--layout-key-edge);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: linear-gradient(var(--key-top), var(--key-bottom));
+  box-shadow: 0 1px 2px var(--key-cast);
+}
+.ae-switch:checked {
+  background: var(--primary);
+}
+.ae-switch:checked::before {
+  translate: calc(var(--layout-control-height) - var(--line-14));
+}
+.ae-check input:focus-visible,
+.ae-radio:focus-visible,
+.ae-switch:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+/* A small name over what it names. */
+.ae-group {
+  display: grid;
+  gap: var(--space-xs);
+}
+/* Two short groups share a row, or take one each where their names are too long for it. */
+.ae-pair {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-md) var(--space-lg);
+}
+.ae-pair > .ae-group {
+  flex: 1 1 max-content;
+}
+/* A short group beside another keeps its few keys on one row. */
+.ae-pair .ae-keys {
+  flex-wrap: nowrap;
+}
+.ae-label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  min-height: var(--line-14);
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: var(--type-12);
+  line-height: var(--line-12);
+  font-weight: 600;
+}
+/* The game's diamond rule, after a label that names a part of a list. */
+.ae-part {
+  gap: var(--space-sm);
+}
+.ae-part::before {
+  content: "";
+  width: var(--layout-mark);
+  height: var(--layout-mark);
+  background: var(--primary);
+  rotate: 45deg;
+}
+.ae-part::after {
+  content: "";
+  order: 1;
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(to right, var(--rule), transparent);
+}
+/* A note on the part, such as what pressing a portrait does, ends the rule. */
+.ae-part > .ae-dim {
+  order: 2;
+}
+/* A short word about a character, such as a personality. */
+.ae-tag {
+  padding: 0 var(--space-sm);
+  border-radius: var(--radius-control);
+  background: var(--muted);
+  font-size: var(--type-12);
+  line-height: var(--line-14);
+}
+
+/* Segoe UI's ascent outweighs its descent, so a line box sets its words low;
+   centering the capitals between equal padding keeps the chip's height. */
+@supports (text-box: trim-both cap alphabetic) {
+  .ae-tag {
+    text-box: trim-both cap alphabetic;
+    padding-block: calc((var(--line-14) - 1cap) / 2);
+  }
+}
+
+/* The header: the site's name, the menu, and what applies to every page. */
+.ae-band {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  height: var(--layout-header-height);
+  padding: 0 var(--space-lg);
+  background: var(--accent);
+}
+/* The game's window title: a dark tab hanging from the top edge. */
+.ae-brand {
+  align-self: flex-start;
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  height: var(--space-2xl);
+  padding: 0 var(--space-xl);
+  background: var(--title-tab);
+  color: var(--title-tab-foreground);
+  font-size: var(--type-16);
+  font-weight: 700;
+  white-space: nowrap;
+  clip-path: polygon(0 0, 100% 0, calc(100% - var(--space-md)) 100%, var(--space-md) 100%);
+}
+/* The site's cat in its own colors, as tall as the line beside it. */
+.ae-cat {
+  flex: none;
+  height: var(--line-14);
+  aspect-ratio: 87 / 64;
+  background: url("data:image/webp;base64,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") center / contain no-repeat;
+}
+.ae-nav {
+  display: flex;
+  gap: var(--space-xs);
+  margin-right: auto;
+}
+/* A link to a page, or a button that opens a window over this one. */
+.ae-nav > * {
+  position: relative;
+  padding: var(--space-sm) var(--space-md);
+  color: var(--muted-foreground);
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+/* A page's icon shows only where the pages stand in a column. */
+.ae-nav > * > svg {
+  display: none;
+}
+/* The game's diamond marks the page a person is on. */
+.ae-nav [aria-current] {
+  color: var(--foreground);
+}
+.ae-nav [aria-current]::after {
+  content: "";
+  position: absolute;
+  left: calc(50% - var(--layout-mark) / 2);
+  bottom: calc(var(--layout-mark) / -3);
+  width: var(--layout-mark);
+  height: var(--layout-mark);
+  background: var(--primary);
+  rotate: 45deg;
+}
+
+/* A line of news under the header, with a key that closes it. */
+.ae-notice {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs) var(--space-md);
+  padding: var(--space-xs) var(--space-lg);
+  background: var(--muted);
+}
+.ae-notice p {
+  margin: 0;
+  color: var(--muted-foreground);
+}
+
+/* The page from top to bottom: the header, what the page holds, and the footer, which stands at
+   the window's bottom when the page is short. */
+.ae-page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+/* What a page holds. With a filter, the filter is a panel beside the list. */
+.ae-shell {
+  flex: 1;
+  display: grid;
+  grid-template-columns: calc(var(--layout-rail-width) + 2 * var(--space-lg)) minmax(0, 1fr);
+  width: 100%;
+  max-width: var(--layout-content-width);
+  margin-inline: auto;
+}
+.ae-shell:not(:has(.ae-rail)) {
+  grid-template-columns: minmax(0, 1fr);
+}
+/* A panel: a surface lifted off the page. */
+.ae-rail,
+.ae-card,
+.ae-video,
+.ae-buddy {
+  background: linear-gradient(var(--card), var(--background));
+  box-shadow: var(--panel-shadow), inset 0 0 0 1px var(--border);
+}
+.ae-rail {
+  position: sticky;
+  top: calc(var(--layout-header-height) + var(--space-lg));
+  align-self: start;
+  display: grid;
+  gap: var(--space-md);
+  max-height: calc(100dvh - var(--layout-header-height) - 2 * var(--space-lg));
+  margin: var(--space-lg);
+  padding: var(--space-lg);
+  border-radius: var(--radius-panel);
+  overflow: auto;
+}
+/* A window over the page, such as a character's details. */
+.ae-dialog {
+  gap: var(--space-lg);
+  width: min(100% - 2 * var(--space-lg), var(--layout-dialog-width));
+  max-height: 75dvh;
+  padding: var(--space-lg);
+  border: 0;
+  border-radius: var(--radius-panel);
+  background: var(--popover);
+  box-shadow: var(--popup-shadow), inset 0 0 0 1px var(--border);
+  color: var(--foreground);
+  overflow: auto;
+}
+.ae-dialog[open] {
+  display: grid;
+}
+.ae-dialog::backdrop {
+  background: var(--palette-overlay);
+}
+/* What a key opens over the page: its list of choices, the boxes it ticks, a note. */
+.ae-pop {
+  z-index: 50;
+  display: grid;
+  box-sizing: border-box;
+  width: var(--radix-popper-anchor-width);
+  max-height: 60dvh;
+  padding: var(--space-xs);
+  border-radius: var(--radius-panel);
+  background: var(--popover);
+  box-shadow: var(--popup-shadow), inset 0 0 0 1px var(--border);
+  color: var(--foreground);
+  overflow: auto;
+}
+/* A mark alone is too small to take a width from: its commands are as wide as their words,
+   and a note as wide as a line of it reads. */
+.ae-pop[role="menu"] {
+  width: max-content;
+}
+.ae-pop[data-note] {
+  width: var(--layout-rail-width);
+  padding: var(--space-md);
+}
+/* What the list holds starts where the key's own words start, each on one line. */
+.ae-pop .ae-check {
+  padding-inline: var(--space-md);
+  white-space: nowrap;
+}
+/* A choice in the list lights up where the pointer or the keyboard rests, and the one in use
+   says so in the key's lit color. */
+.ae-pop [role="menuitem"],
+.ae-pop [role="option"] {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  min-height: var(--layout-control-height);
+  padding: 0 var(--space-md);
+  border-radius: var(--radius-control);
+  outline: none;
+  cursor: pointer;
+}
+.ae-pop [data-highlighted],
+.ae-pop [aria-selected="true"] {
+  background: var(--accent);
+}
+.ae-pop [data-state="checked"] {
+  color: var(--key-lit-foreground);
+  font-weight: 600;
+}
+.ae-pop [role="menuitem"] svg,
+.ae-pop [role="option"] svg {
+  width: var(--line-14);
+  height: var(--line-14);
+}
+/* A window of settings is as wide as a line is long. */
+.ae-dialog[data-read] {
+  width: min(100% - 2 * var(--space-lg), var(--layout-read-width));
+  max-height: 90dvh;
+}
+/* The menu of a narrow window: a window standing at the left edge, its pages one under another
+   from the top, and its last part, such as the language, held at the bottom. */
+.ae-dialog[data-side][open] {
+  display: flex;
+  flex-direction: column;
+}
+.ae-dialog[data-side] > :last-child {
+  margin-top: auto;
+}
+.ae-dialog[data-side] {
+  inset: 0 auto 0 0;
+  width: min(100%, var(--layout-rail-width));
+  /* As tall as what the browser shows, past a phone's address bar and toolbar. */
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  border-radius: 0;
+}
+.ae-dialog .ae-nav {
+  display: grid;
+  justify-items: start;
+}
+.ae-dialog .ae-nav > * {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+.ae-dialog .ae-nav > * > svg {
+  display: block;
+}
+/* In a column the diamond stands before the page's name. */
+.ae-dialog .ae-nav [aria-current]::after {
+  left: 0;
+  bottom: calc(50% - var(--layout-mark) / 2);
+}
+/* A setting: its name over its rows. */
+.ae-setting {
+  display: grid;
+  gap: var(--space-sm);
+}
+/* One row of a setting, ruled all round: what it is at one end and its control at the other.
+   The row chosen out of several lights up. */
+.ae-option {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  padding: var(--space-sm) var(--space-md);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: none;
+  box-shadow: inset 0 0 0 1px var(--border);
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.ae-option:has(> .ae-radio:checked) {
+  background: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--primary);
+}/* Where a book drops, a dungeon or elsewhere, tinted by its kind; the dungeon's icon tells the
+   two apart without color. The color-blind setting trades green and amber for blue and gray. */
+.ae-option[data-drop] {
+  background: color-mix(in srgb, var(--drop) 16%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--drop) 50%, transparent);
+}
+.ae-option[data-drop=dungeon] {
+  --drop: var(--palette-drop-dungeon);
+}
+.ae-option[data-drop=other] {
+  --drop: var(--palette-drop-other);
+}
+.color-blind .ae-option[data-drop=dungeon] {
+  --drop: var(--palette-drop-dungeon-safe);
+}
+.color-blind .ae-option[data-drop=other] {
+  --drop: var(--palette-drop-other-safe);
+}
+.ae-option > span {
+  flex: 1;
+  min-width: 0;
+}
+.ae-option b {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  font-weight: 600;
+}
+.ae-option small {
+  display: block;
+  color: var(--muted-foreground);
+  font-size: var(--type-12);
+  line-height: var(--line-12);
+}
+/* A line between two settings. */
+.ae-rule {
+  width: 100%;
+  height: 1px;
+  margin: 0;
+  border: 0;
+  background: var(--border);
+}
+.ae-rail header,
+.ae-dialog header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--layout-control-height);
+  font-size: var(--type-16);
+  font-weight: 700;
+}
+/* A layer of its own: a portrait's in-game icons stand above the portrait and under the header. */
+.ae-main {
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: var(--space-lg);
+  padding: var(--space-lg) var(--space-xl) calc(var(--layout-control-height) + 2 * var(--space-lg));
+  background: var(--card);
+}
+/* The name of a page that the header does not already name. */
+.ae-heading {
+  margin: 0;
+  font-size: var(--type-20);
+  line-height: var(--line-20);
+  font-weight: 700;
+}
+/* The row of controls over a list. */
+.ae-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+}
+/* A row or a label set at the middle of its sheet. */
+.ae-bar[data-middle],
+.ae-label[data-middle] {
+  justify-content: center;
+}
+/* The row of controls holds the same parts on every page and every tab, so none of them moves:
+   what the page shows at the start, then its search of one width; what acts on the whole page
+   at the end; under them, in a row of their own, the options that tune what it shows. What
+   filters the list stays in the filter. */
+.ae-find {
+  display: flex;
+  gap: var(--space-sm);
+  flex: none;
+  width: var(--layout-search-width);
+}
+.ae-find .ae-field {
+  flex: 1;
+}
+.ae-actions {
+  display: flex;
+  gap: var(--space-sm);
+  margin-left: auto;
+}
+.ae-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-lg);
+  flex-basis: 100%;
+  min-width: 0;
+}
+/* The controls over a report stand at the report's two edges and stay under the header while
+   the report scrolls; their padding takes back its own room, so the page does not move. */
+.ae-bar:has(+ .ae-report) {
+  position: sticky;
+  top: var(--layout-header-height);
+  z-index: 1;
+  width: min(100%, var(--layout-report-width));
+  margin: calc(-1 * var(--space-sm)) auto;
+  padding-block: var(--space-sm);
+  background: var(--background);
+}
+.ae-bar:has(+ .ae-report[data-wide]) {
+  width: 100%;
+}
+/* Ten portraits a row, spread to both edges so the two sides of the list match. */
+.ae-tiles {
+  display: grid;
+  grid-template-columns: repeat(10, var(--layout-avatar));
+  justify-content: space-between;
+  gap: var(--space-xl);
+  padding: var(--space-xs) 0;
+}
+/* A list whose every portrait is set on its own: the portrait, then a group naming it over
+   the keys that set it. */
+.ae-entries {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(var(--layout-entry-width), 100%), 1fr));
+  gap: var(--space-xl);
+  padding: var(--space-xs) 0;
+}
+.ae-entry {
+  display: flex;
+  align-items: center;
+  gap: var(--space-lg);
+  min-width: 0;
+}
+.ae-entry > .ae-group {
+  flex: 1;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+}
+/* A row keeps everything on one line. */
+.ae-entry .ae-bar {
+  flex-wrap: nowrap;
+  min-height: var(--layout-control-height);
+}
+/* Each key is as wide as its own label. Where the keys do not fit, a select takes their place
+   and the keys stay laid out, unseen, to be measured again. */
+.ae-entry-choice {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+.ae-entry-choice .ae-choice {
+  grid-auto-columns: auto;
+}
+.ae-entry-choice[data-narrow] > .ae-choice {
+  position: absolute;
+  visibility: hidden;
+}
+.ae-entry-choice > .ae-select {
+  width: 100%;
+}
+.ae-entry-choice:not([data-narrow]) > .ae-select {
+  display: none;
+}
+/* Buddies: each a panel of its own, the buddy at one end and the link out at the other. Between
+   them stands the small face of the character it belongs to, or where it is found. */
+.ae-buddies {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(var(--layout-entry-width), 100%), 1fr));
+  gap: var(--space-lg);
+}
+.ae-buddy {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  min-width: 0;
+  padding-right: var(--space-xs);
+  border-radius: var(--radius-control);
+  overflow: hidden;
+}
+.ae-face {
+  width: var(--layout-face);
+  height: var(--layout-face);
+  border-radius: var(--radius-tile);
+  box-shadow: 0 0 0 1px var(--border);
+  cursor: pointer;
+}
+.ae-buddy > .ae-face,
+.ae-buddy > .ae-dim {
+  margin-inline: auto;
+  text-align: center;
+}
+/* Videos: each a panel of its own, with its picture, its name on two lines, its day and its
+   party three to a row. */
+.ae-videos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--layout-video-width)), 1fr));
+  gap: var(--space-lg);
+}
+.ae-video {
+  display: grid;
+  align-content: start;
+  gap: var(--space-sm);
+  min-width: 0;
+  padding-bottom: var(--space-md);
+  border-radius: var(--radius-panel);
+  overflow: hidden;
+  cursor: pointer;
+}
+.ae-video > :not(.ae-shot) {
+  margin-inline: var(--space-md);
+}
+.ae-shot {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+.ae-video b {
+  display: -webkit-box;
+  min-height: calc(2 * var(--line-14));
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.ae-video .ae-tiles {
+  grid-template-columns: repeat(3, var(--layout-avatar));
+  justify-content: space-evenly;
+  gap: var(--space-lg);
+  padding-top: var(--space-md);
+  border-top: 1px solid var(--border);
+}
+/* A report: a sheet that names itself, sums itself up, lists its parts and signs itself. On
+   the page it is as wide as there is room for; saved as an image it keeps its own width, so
+   the image is the same from any window. */
+/* A layer of its own, so its portraits' icons pass under the controls that stay over it. */
+.ae-report {
+  isolation: isolate;
+  display: grid;
+  align-content: start;
+  gap: var(--space-lg);
+  width: min(100%, var(--layout-report-width));
+  margin-inline: auto;
+  border-radius: var(--radius-panel);
+  background: linear-gradient(var(--muted), var(--card) calc(6 * var(--space-2xl)));
+  box-shadow: var(--panel-shadow);
+  overflow: hidden;
+}
+.ae-report[data-export] {
+  width: var(--layout-report-width);
+  border-radius: 0;
+  box-shadow: none;
+}
+.ae-report > * {
+  margin-inline: var(--space-xl);
+}
+.ae-report > :last-child {
+  margin-bottom: var(--space-xl);
+}
+/* The game's window head: a ruled strip with the title's dark tab at its middle. */
+.ae-report > .ae-band {
+  position: static;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  height: var(--space-2xl);
+  margin: 0;
+}
+.ae-report > .ae-band > .ae-brand {
+  grid-column: 2;
+}
+.ae-report > .ae-band > .ae-brand ~ * {
+  justify-self: end;
+}
+/* A sheet of words to read keeps a line's length; a list in it stands close. */
+.ae-report[data-read] {
+  width: min(100%, var(--layout-read-width));
+}
+.ae-report > ul {
+  display: grid;
+  gap: var(--space-xs);
+  margin-block: 0;
+  padding-left: var(--space-xl);
+}
+/* A line under a title, at the middle. */
+.ae-sub {
+  margin-top: calc(-1 * var(--space-md));
+  color: var(--muted-foreground);
+  text-align: center;
+}
+/* The ways on from the home page: each a panel with an icon over a name, four to a row. */
+.ae-cards {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-md);
+}
+.ae-card {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: var(--space-sm);
+  min-height: calc(2.5 * var(--space-2xl));
+  padding: var(--space-md);
+  border-radius: var(--radius-panel);
+  font-weight: 600;
+  text-align: center;
+  cursor: pointer;
+}
+.ae-card svg {
+  width: var(--line-20);
+  height: var(--line-20);
+}
+/* Other sites: each its round picture, named when the pointer rests on it. */
+.ae-sites {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-lg);
+}
+.ae-site {
+  width: calc(var(--layout-face) + var(--space-sm));
+  height: calc(var(--layout-face) + var(--space-sm));
+  border-radius: 50%;
+  background: center / cover;
+  box-shadow: 0 0 0 2px var(--border);
+  cursor: pointer;
+}
+/* A table that crosses two kinds, one down and one across. It fills its sheet and its columns
+   widen with it; when they cannot all fit it scrolls inside the sheet, under its two axes. */
+.ae-matrix {
+  display: grid;
+  grid-template-columns: auto repeat(var(--columns), minmax(var(--layout-matrix-cell), 1fr));
+  max-height: calc(100dvh - var(--layout-header-height) - 5 * var(--space-2xl));
+  overflow: auto;
+}
+.ae-matrix > * {
+  justify-content: center;
+  padding: var(--space-lg) var(--space-sm);
+  border-top: 1px solid var(--border);
+}
+/* A cell keeps its portraits' marks to itself, so they pass under the axes. */
+.ae-matrix > .ae-tiles {
+  isolation: isolate;
+  align-content: start;
+  border-left: 1px solid var(--border);
+}
+.ae-matrix > [data-axis] {
+  position: sticky;
+  z-index: 1;
+  background: var(--muted);
+}
+.ae-matrix > [data-axis~="across"] {
+  top: 0;
+}
+.ae-matrix > [data-axis~="down"] {
+  left: 0;
+}
+.ae-matrix > [data-axis="across down"] {
+  z-index: 2;
+}
+.ae-report[data-export] .ae-matrix {
+  max-height: none;
+  overflow: visible;
+}
+/* The sheet that holds the table is as wide as the window, whatever its width; saved as an
+   image it has its own width, as every report does. */
+.ae-shell:has(.ae-report[data-wide]:not([hidden])) {
+  max-width: none;
+}
+.ae-report[data-wide] {
+  width: 100%;
+}
+.ae-report[data-wide][data-export] {
+  width: var(--layout-matrix-width);
+}
+.ae-report .ae-tiles {
+  grid-template-columns: repeat(auto-fill, var(--layout-avatar));
+  gap: var(--space-xl) var(--space-lg);
+}
+/* A page of sheets or panels shows the tinted background between them. */
+.ae-main:has(> .ae-report:not([hidden]), > .ae-videos:not([hidden]), > .ae-buddies) {
+  background: none;
+}
+/* The home page: its one sheet at the middle, over the picture the site lays faint under the
+   page's own color. */
+.ae-shell > .ae-main.ae-home {
+  align-content: center;
+  padding-block: var(--space-xl);
+  background:
+    linear-gradient(color-mix(in srgb, var(--background) 85%, transparent) 0 0),
+    var(--picture) center / cover;
+}
+/* The report in a few numbers, ruled like the rows of the game's status sheet. */
+.ae-stats {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  row-gap: var(--space-md);
+  padding-block: var(--space-md);
+  border-block: 1px solid var(--border);
+}
+.ae-stat {
+  display: grid;
+  justify-items: center;
+  padding-inline: var(--space-lg);
+  color: var(--muted-foreground);
+  font-size: var(--type-12);
+  line-height: var(--line-12);
+  text-align: center;
+}
+.ae-stat + .ae-stat {
+  border-left: 1px solid var(--border);
+}
+.ae-stat b {
+  color: var(--foreground);
+  font-size: var(--type-28);
+  line-height: var(--line-28);
+}
+/* The name of a section with its count, between the game's two rules that end in a diamond. */
+.ae-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  margin-block: var(--space-lg) 0;
+  font-size: var(--type-20);
+  line-height: var(--line-20);
+  font-weight: 700;
+}
+.ae-title::before,
+.ae-title::after {
+  content: "";
+  flex: 1;
+  height: var(--layout-mark);
+  background: linear-gradient(to left, var(--primary), transparent);
+  mask:
+    url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 2 2'><path d='M1 0 2 1 1 2 0 1Z'/></svg>") right / var(--layout-mark) no-repeat,
+    linear-gradient(#000 0 0) center / 100% 1px no-repeat;
+}
+.ae-title::after {
+  scale: -1 1;
+}
+/* Where the report came from. */
+.ae-sign {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+  margin-block: var(--space-lg);
+  color: var(--muted-foreground);
+  font-size: var(--type-12);
+  line-height: var(--line-12);
+}
+.ae-pager {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-sm);
+}
+.ae-pager-count {
+  display: none;
+  padding: 0 var(--space-sm);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+/* The footer: the site's few links out, under a line. */
+.ae-foot {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-xl);
+  padding: var(--space-lg);
+  border-top: 1px solid var(--border);
+  color: var(--muted-foreground);
+  font-size: var(--type-12);
+  line-height: var(--line-12);
+}
+.ae-foot a {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  cursor: pointer;
+}
+.ae-top {
+  position: fixed;
+  right: var(--space-lg);
+  bottom: var(--space-lg);
+}
+/* Keys a wide window has no use for. */
+.ae-menu,
+.ae-rail-open,
+.ae-rail-close {
+  display: none;
+}
+
+/* Too narrow for the panel beside ten portraits: the filter opens over the page from its key. */
+@media (max-width: 1383px) {
+  .ae-rail-open,
+  .ae-rail-close {
+    display: inline-flex;
+  }
+  .ae-shell {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ae-rail {
+    display: none;
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 3;
+    align-self: stretch;
+    align-content: start;
+    width: min(100%, var(--layout-rail-width));
+    max-height: none;
+    margin: 0;
+    border-radius: 0;
+  }
+  .ae-rail[data-open] {
+    display: grid;
+  }
+}
+/* Too narrow for ten portraits: the menu goes to the drawer and the controls take three rows. */
+@media (max-width: 1039px) {
+  .ae-menu {
+    display: inline-flex;
+  }
+  .ae-band > .ae-nav,
+  .ae-lang {
+    display: none;
+  }
+  /* What follows the site's name stands at the far end, whichever of it the page has. */
+  .ae-band > .ae-brand {
+    margin-right: auto;
+  }
+  /* The search and what acts on the page take the first row, and the view keys the second. */
+  .ae-find {
+    flex: 1;
+    width: auto;
+  }
+  .ae-views {
+    order: 1;
+    width: 100%;
+  }
+  .ae-tiles {
+    grid-template-columns: repeat(auto-fill, var(--layout-avatar));
+  }
+}
+/* A phone. */
+@media (max-width: 639px) {
+  .ae-theme,
+  .ae-pager-numbers,
+  .ae-pager-word {
+    display: none;
+  }
+  /* The header's title tab keeps its cat and leaves its name to the menu, so what applies to
+     every page fits beside it in every language. */
+  .ae-band > .ae-brand > span {
+    display: none;
+  }
+  .ae-pager-count {
+    display: block;
+  }
+  .ae-rail {
+    width: 100%;
+  }
+  .ae-notice {
+    display: grid;
+    grid-template-columns: 1fr auto;
+  }
+  /* On a phone the report on the page runs to the window's edges and its parts keep the page's
+     own margin: four portraits a row, as on the check page. */
+  .ae-report:not([data-export]) {
+    width: auto;
+    margin-inline: calc(-1 * var(--space-lg));
+    border-radius: 0;
+  }
+  .ae-report:not([data-export]) > :not(.ae-band) {
+    margin-inline: var(--space-lg);
+  }
+  .ae-bar:has(+ .ae-report) {
+    width: auto;
+    margin-inline: calc(-1 * var(--space-lg));
+    padding-inline: var(--space-lg);
+  }
+  /* Four numbers or more stand two a row. */
+  .ae-report:not([data-export]) > .ae-stats:has(> :nth-child(4)) {
+    grid-auto-flow: row;
+    grid-template-columns: 1fr 1fr;
+  }
+  .ae-report:not([data-export]) > .ae-stats:has(> :nth-child(4)) > :nth-child(odd) {
+    border-left: 0;
+  }
+  .ae-cards {
+    grid-template-columns: 1fr 1fr;
+  }
+  .ae-notice p {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  .ae-main {
+    padding-inline: var(--space-lg);
+  }
+  .ae-tiles {
+    column-gap: var(--space-lg);
+  }
+}

@@ -4,12 +4,10 @@ import { useTranslation } from "react-i18next";
 import useConfigStore from "../../store/useConfigStore";
 import useCheckStore from "../../store/useCheckStore";
 import useModalStore from "../../store/useModalStore";
-import i18n from "../../i18n";
 import {
   DisplayMode,
   PopupOnCheckOptions,
   ThemeOptions,
-  LanguageOptions,
 } from "../../constants/enum";
 import Swal from "sweetalert2";
 import {
@@ -17,11 +15,13 @@ import {
   Moon,
   Scroll,
   Copy,
+  ClipboardPaste,
   Upload,
   Eye,
   Info,
   User,
   AlertTriangle,
+  ChevronDown,
 } from "lucide-react";
 import {
   Dialog,
@@ -30,19 +30,9 @@ import {
   DialogTitle,
   DialogDescription,
 } from "@/components/ui/dialog";
-import { Label } from "@/components/ui/label";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { Switch } from "@/components/ui/switch";
-import { Separator } from "@/components/ui/separator";
-import { Button } from "@/components/ui/button";
-import { Textarea } from "@/components/ui/textarea";
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "@/components/ui/accordion";
-import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover";
+import LanguageButton from "./button/Language";
+import TierCriteria from "./TierCriteria";
+import SingleToggleButtonGroup from "./SingleToggleButtonGroup";
 
 const SettingsModal: React.FC = () => {
   const {
@@ -71,6 +61,7 @@ const SettingsModal: React.FC = () => {
   const hideModal = useModalStore((state) => state.hideModal);
   const { t } = useTranslation();
   const [showRealNameConfirm, setShowRealNameConfirm] = React.useState(false);
+  const [dataOpen, setDataOpen] = React.useState(false);
 
   const [dataText, setDataText] = React.useState(() =>
     JSON.stringify(
@@ -83,25 +74,13 @@ const SettingsModal: React.FC = () => {
         weaponTempering,
       },
       null,
-      2
-    )
+      2,
+    ),
   );
-
-  const handleDisplayModeChange = (value: string) => {
-    setDisplayMode(value as DisplayMode);
-  };
-
-  const handlePopupOnCheckChange = (value: string) => {
-    setPopupOnCheck(value as PopupOnCheckOptions);
-  };
-
-  const handleLanguageChange = (lang: LanguageOptions) => {
-    i18n.changeLanguage(lang);
-  };
 
   const handleThemeToggle = () => {
     toggleTheme(
-      theme === ThemeOptions.dark ? ThemeOptions.light : ThemeOptions.dark
+      theme === ThemeOptions.dark ? ThemeOptions.light : ThemeOptions.dark,
     );
   };
 
@@ -119,13 +98,18 @@ const SettingsModal: React.FC = () => {
     setShowRealNameConfirm(false);
   };
 
-  const cancelRealName = () => {
-    setShowRealNameConfirm(false);
-  };
+  const showLoadError = () =>
+    Swal.fire({
+      text: "Data Load Error",
+      width: 280,
+      timer: 1000,
+      showConfirmButton: false,
+      timerProgressBar: true,
+    });
 
-  const loadData = async () => {
+  const loadData = (text: string) => {
     try {
-      const newData: CheckStateV4 = JSON.parse(dataText.trim());
+      const newData: CheckStateV4 = JSON.parse(text.trim());
       loadSaveData(newData);
       Swal.fire({
         text: "Data Load Success",
@@ -133,23 +117,11 @@ const SettingsModal: React.FC = () => {
         timer: 2000,
         showConfirmButton: false,
         timerProgressBar: true,
-        customClass: {
-          popup: "alert",
-        },
       }).then(() => {
         window.location.reload();
       });
     } catch {
-      Swal.fire({
-        text: "Data Load Error",
-        width: 280,
-        timer: 1000,
-        showConfirmButton: false,
-        timerProgressBar: true,
-        customClass: {
-          popup: "alert",
-        },
-      });
+      showLoadError();
     }
   };
 
@@ -160,331 +132,208 @@ const SettingsModal: React.FC = () => {
       width: 280,
       timer: 1000,
       showConfirmButton: false,
-      customClass: {
-        popup: "alert",
-      },
     });
   };
 
   return (
     <Dialog open={true} onOpenChange={hideModal}>
-      <DialogContent className="sm:max-w-2xl max-h-[90vh] overflow-y-auto">
+      <DialogContent data-read>
         <DialogHeader>
-          <DialogTitle className="text-xl">{t("settings.title")}</DialogTitle>
+          <DialogTitle>{t("settings.title")}</DialogTitle>
           <DialogDescription>{t("settings.description")}</DialogDescription>
         </DialogHeader>
 
-        <div className="space-y-4">
-          {/* Display Mode */}
-          <div className="space-y-1">
-            <Label className="text-sm font-medium text-muted-foreground">
-              {t("settings.displayMode.title")}
-            </Label>
-            <RadioGroup
-              value={displayMode}
-              onValueChange={handleDisplayModeChange}
-              className="mt-1"
-            >
-              <label
-                htmlFor="pagination"
-                className={`flex items-center space-x-3 p-2 rounded-lg border cursor-pointer transition-all ${
-                  displayMode === DisplayMode.pagination
-                    ? "border-primary bg-primary/5 ring-1 ring-primary/20"
-                    : "hover:bg-accent/50"
-                }`}
-              >
-                <RadioGroupItem
-                  value={DisplayMode.pagination}
-                  id="pagination"
-                />
-                <div className="flex-1">
-                  <div className="font-medium text-sm text-foreground">
-                    {t("settings.displayMode.pagination")}
-                  </div>
-                  <div className="text-xs text-muted-foreground mt-0.5">
-                    {t("settings.displayMode.paginationDesc")}
-                  </div>
-                </div>
-              </label>
-
-              <label
-                htmlFor="infiniteScroll"
-                className={`flex items-center space-x-3 p-2 rounded-lg border cursor-pointer transition-all ${
-                  displayMode === DisplayMode.infiniteScroll
-                    ? "border-primary bg-primary/5 ring-1 ring-primary/20"
-                    : "hover:bg-accent/50"
-                }`}
-              >
-                <RadioGroupItem
-                  value={DisplayMode.infiniteScroll}
-                  id="infiniteScroll"
-                />
-                <div className="flex-1">
-                  <div className="font-medium text-sm text-foreground">
-                    {t("settings.displayMode.infiniteScroll")}
-                  </div>
-                  <div className="text-xs text-muted-foreground mt-0.5">
-                    {t("settings.displayMode.infiniteScrollDesc")}
-                  </div>
-                </div>
-              </label>
-            </RadioGroup>
-          </div>
-
-          <Separator />
-
-          {/* Popup on Check */}
-          <div className="space-y-3">
-            <Label className="text-sm font-medium text-muted-foreground flex items-center gap-2">
-              <Eye className="w-4 h-4" />
-              {t("frontend.message.popup-on-check")}
-            </Label>
-            <RadioGroup
-              value={popupOnCheck}
-              onValueChange={handlePopupOnCheckChange}
-              className="flex flex-wrap gap-2"
-            >
-              {Object.values(PopupOnCheckOptions).map((option) => (
-                <label
-                  key={option}
-                  htmlFor={option}
-                  className={`flex items-center gap-2 px-4 py-2 rounded-lg border cursor-pointer transition-all ${
-                    popupOnCheck === option
-                      ? "border-primary bg-primary/5 ring-1 ring-primary/20"
-                      : "hover:bg-accent/50"
-                  }`}
-                >
-                  <RadioGroupItem
-                    value={option}
-                    id={option}
-                    className="sr-only"
-                  />
-                  <span className="text-sm font-medium text-foreground">
-                    {t(`frontend.config.${option}`)}
-                  </span>
-                </label>
-              ))}
-            </RadioGroup>
-          </div>
-
-          <Separator />
-
-          {/* Language */}
-          <div className="flex items-center justify-between p-2 rounded-lg border border-border hover:border-primary/30 transition-colors">
-            <div className="flex items-center gap-2">
-              <span className="text-sm font-medium text-foreground">
-                Language
+        <div className="ae-setting">
+          <h2 className="ae-label">{t("settings.displayMode.title")}</h2>
+          {Object.entries(DisplayMode).map(([name, mode]) => (
+            <label key={mode} className="ae-option">
+              <input
+                className="ae-radio"
+                type="radio"
+                name="displayMode"
+                checked={displayMode === mode}
+                onChange={() => setDisplayMode(mode)}
+              />
+              <span>
+                <b>{t(`settings.displayMode.${name}`)}</b>
+                <small>{t(`settings.displayMode.${name}Desc`)}</small>
               </span>
-            </div>
-            <RadioGroup
-              value={i18n.language}
-              onValueChange={(val) =>
-                handleLanguageChange(val as LanguageOptions)
-              }
-              className="flex gap-1"
-            >
-              {Object.values(LanguageOptions).map((lang) => (
-                <label
-                  key={lang}
-                  htmlFor={`lang-${lang}`}
-                  className={`px-3 py-1.5 rounded-md cursor-pointer transition-all text-sm font-medium ${
-                    i18n.language === lang
-                      ? "bg-primary text-primary-foreground"
-                      : "bg-muted text-foreground hover:bg-muted/80"
-                  }`}
-                >
-                  <RadioGroupItem
-                    value={lang}
-                    id={`lang-${lang}`}
-                    className="sr-only"
-                  />
-                  {lang.toUpperCase()}
-                </label>
-              ))}
-            </RadioGroup>
-          </div>
-
-          {/* Theme */}
-          <div className="flex items-center justify-between p-2 rounded-lg border border-border hover:border-primary/30 transition-colors">
-            <div className="flex items-center gap-3">
-              <div className="flex items-center gap-2">
-                <Sun className="w-4 h-4 text-amber-500" />
-                <span className="text-xs text-muted-foreground">/</span>
-                <Moon className="w-4 h-4 text-indigo-400" />
-              </div>
-              <span className="text-sm font-medium text-foreground">
-                Dark Mode
-              </span>
-            </div>
-            <Switch
-              checked={theme === ThemeOptions.dark}
-              onCheckedChange={handleThemeToggle}
-            />
-          </div>
-
-          {/* Color Blind Mode */}
-          <div className="flex items-center justify-between p-2 rounded-lg border border-border hover:border-primary/30 transition-colors">
-            <div className="flex-1 min-w-0 pr-4">
-              <span className="text-sm font-medium text-foreground block">
-                {t("settings.colorBlindMode")}
-              </span>
-              <span className="text-xs text-muted-foreground block mt-0.5">
-                {t("settings.colorBlindModeDesc")}
-              </span>
-            </div>
-            <Switch
-              checked={colorBlindMode}
-              onCheckedChange={setColorBlindMode}
-            />
-          </div>
-
-          {/* Real Name */}
-          <div className="flex items-center justify-between p-2 rounded-lg border border-border hover:border-primary/30 transition-colors">
-            <div className="flex-1 min-w-0 pr-4">
-              <div className="flex items-center gap-2">
-                <User className="w-4 h-4 text-muted-foreground" />
-                <span className="text-sm font-medium text-foreground">
-                  {t("settings.showRealName")}
-                </span>
-              </div>
-              <span className="text-xs text-muted-foreground block mt-0.5">
-                {t("settings.showRealNameDesc")}
-              </span>
-            </div>
-            <Switch
-              checked={showRealName}
-              onCheckedChange={handleRealNameToggle}
-            />
-          </div>
-
-          {/* Tier Badge */}
-          <div className="flex items-center justify-between p-2 rounded-lg border border-border hover:border-primary/30 transition-colors">
-            <div className="flex-1 min-w-0 pr-4">
-              <div className="flex items-center gap-1.5">
-                <span className="text-sm font-medium text-foreground">
-                  {t("settings.showTierBadge")}
-                </span>
-                <Popover>
-                  <PopoverTrigger asChild>
-                    <button className="cursor-pointer text-muted-foreground hover:text-foreground transition-colors">
-                      <Info className="w-3.5 h-3.5" />
-                    </button>
-                  </PopoverTrigger>
-                  <PopoverContent className="w-72 text-sm space-y-2">
-                    <p className="font-semibold text-foreground">{t("frontend.tier.criteria.desc")}</p>
-                    <ul className="space-y-1 text-xs text-muted-foreground">
-                      <li>
-                        <a href="https://altema.jp/anaden/charalist-2" target="_blank" rel="noreferrer" className="text-primary hover:underline">Altema</a>
-                        {" — "}{t("frontend.tier.criteria.altema")}
-                      </li>
-                      <li>
-                        <a href="https://anothereden.game-info.wiki/d/%a1%da%c6%c3%c0%df%a5%b3%a5%f3%a5%c6%a5%f3%a5%c4%a1%db%c0%b1%a4%ce%cc%b4%a4%ce%a4%ab%a4%b1%a4%e9%a5%ac%a5%a4%a5%c9" target="_blank" rel="noreferrer" className="text-primary hover:underline">Game-info Wiki</a>
-                        {" — "}{t("frontend.tier.criteria.gameinfo")}
-                      </li>
-                      <li>
-                        <a href="https://anothertier.com/" target="_blank" rel="noreferrer" className="text-primary hover:underline">AnotherTier</a>
-                        {" — "}{t("frontend.tier.criteria.anothertier")}
-                      </li>
-                    </ul>
-                  </PopoverContent>
-                </Popover>
-              </div>
-              <span className="text-xs text-muted-foreground block mt-0.5">
-                {t("settings.showTierBadgeDesc")}
-              </span>
-            </div>
-            <Switch
-              checked={showTierBadge}
-              onCheckedChange={setShowTierBadge}
-            />
-          </div>
-
-          <Separator />
-
-          {/* Data Management */}
-          <Accordion
-            type="single"
-            collapsible
-            className="w-full"
-          >
-            <AccordionItem value="data">
-              <AccordionTrigger className="text-base font-semibold hover:no-underline rounded-lg px-3 hover:bg-accent/50">
-                <div className="flex items-center gap-2">
-                  <Scroll className="w-4 h-4 text-muted-foreground" />
-                  <span className="text-foreground">
-                    {t("frontend.menu.loader")}
-                  </span>
-                </div>
-              </AccordionTrigger>
-              <AccordionContent className="px-3 pt-1 pb-4">
-                <div className="space-y-4">
-                  <p className="text-sm text-muted-foreground bg-accent/30 p-3 rounded-lg">
-                    {t("frontend.menu.loader.description")}
-                  </p>
-                  <Textarea
-                    rows={8}
-                    className="w-full font-mono text-xs text-foreground bg-muted/50 border-muted-foreground/20"
-                    value={dataText}
-                    onChange={(e) => setDataText(e.target.value)}
-                  />
-                  <div className="flex gap-3">
-                    <Button
-                      variant="outline"
-                      className="flex-1 gap-2 text-foreground"
-                      onClick={copyToClipboard}
-                    >
-                      <Copy className="w-4 h-4" />
-                      <span>Copy</span>
-                    </Button>
-                    <Button
-                      variant="default"
-                      className="flex-1 gap-2 bg-primary hover:bg-primary/90"
-                      onClick={loadData}
-                    >
-                      <Upload className="w-4 h-4" />
-                      <span>Load</span>
-                    </Button>
-                  </div>
-                </div>
-              </AccordionContent>
-            </AccordionItem>
-          </Accordion>
+            </label>
+          ))}
         </div>
+
+        <hr className="ae-rule" />
+
+        <div className="ae-setting">
+          <h2 className="ae-label">
+            <Eye />
+            {t("frontend.message.popup-on-check")}
+          </h2>
+          <SingleToggleButtonGroup
+            options={Object.values(PopupOnCheckOptions)}
+            value={popupOnCheck}
+            onChange={setPopupOnCheck}
+            getLabel={(option) => t(`frontend.config.${option}`)}
+          />
+        </div>
+
+        <hr className="ae-rule" />
+
+        <div className="ae-option">
+          <span>
+            <b>Language</b>
+          </span>
+          <LanguageButton />
+        </div>
+        <label className="ae-option">
+          <span>
+            <b>
+              <Sun />/<Moon />
+              Dark Mode
+            </b>
+          </span>
+          <input
+            className="ae-switch"
+            type="checkbox"
+            checked={theme === ThemeOptions.dark}
+            onChange={handleThemeToggle}
+          />
+        </label>
+        <label className="ae-option">
+          <span>
+            <b>{t("settings.colorBlindMode")}</b>
+            <small>{t("settings.colorBlindModeDesc")}</small>
+          </span>
+          <input
+            className="ae-switch"
+            type="checkbox"
+            checked={colorBlindMode}
+            onChange={(event) => setColorBlindMode(event.target.checked)}
+          />
+        </label>
+        <label className="ae-option">
+          <span>
+            <b>
+              <User />
+              {t("settings.showRealName")}
+            </b>
+            <small>{t("settings.showRealNameDesc")}</small>
+          </span>
+          <input
+            className="ae-switch"
+            type="checkbox"
+            checked={showRealName}
+            onChange={(event) => handleRealNameToggle(event.target.checked)}
+          />
+        </label>
+        {/* A div, not a label: a label would take the button in it for its control. */}
+        <div className="ae-option">
+          <span>
+            <b>
+              {t("settings.showTierBadge")}
+              <TierCriteria>
+                <button type="button" aria-label="Tier criteria">
+                  <Info />
+                </button>
+              </TierCriteria>
+            </b>
+            <small>{t("settings.showTierBadgeDesc")}</small>
+          </span>
+          <input
+            className="ae-switch"
+            type="checkbox"
+            aria-label={t("settings.showTierBadge")}
+            checked={showTierBadge}
+            onChange={(event) => setShowTierBadge(event.target.checked)}
+          />
+        </div>
+
+        <hr className="ae-rule" />
+
+        <div className="ae-option">
+          <span>
+            <b>
+              <Scroll />
+              {t("frontend.menu.loader")}
+            </b>
+          </span>
+          <button
+            type="button"
+            className="ae-key ae-key-square"
+            aria-label="Copy"
+            title="Copy"
+            onClick={copyToClipboard}
+          >
+            <Copy />
+          </button>
+          <button
+            type="button"
+            className="ae-key ae-key-square"
+            aria-label="Load from clipboard"
+            title="Load from clipboard"
+            onClick={() =>
+              navigator.clipboard.readText().then(loadData, showLoadError)
+            }
+          >
+            <ClipboardPaste />
+          </button>
+          <button
+            type="button"
+            className="ae-key ae-key-square"
+            aria-label={t("frontend.menu.loader")}
+            aria-expanded={dataOpen}
+            onClick={() => setDataOpen(!dataOpen)}
+          >
+            <ChevronDown />
+          </button>
+        </div>
+        {dataOpen && (
+          <div className="ae-setting">
+            <span className="ae-dim">
+              {t("frontend.menu.loader.description")}
+            </span>
+            <textarea
+              className="ae-field"
+              rows={8}
+              value={dataText}
+              onChange={(e) => setDataText(e.target.value)}
+            />
+            <button
+              type="button"
+              className="ae-key"
+              onClick={() => loadData(dataText)}
+            >
+              <Upload />
+              Load
+            </button>
+          </div>
+        )}
       </DialogContent>
       <AlertDialogPrimitive.Root
         open={showRealNameConfirm}
         onOpenChange={setShowRealNameConfirm}
       >
         <AlertDialogPrimitive.Portal>
-          <AlertDialogPrimitive.Overlay className="fixed inset-0 z-[60] bg-black/40" />
-          <AlertDialogPrimitive.Content className="fixed left-[50%] top-[50%] z-[70] w-[calc(100%-2rem)] max-w-sm translate-x-[-50%] translate-y-[-50%] rounded-lg border border-border bg-card p-6 text-center shadow-xl focus:outline-none">
-            <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full border-4 border-warning-300 text-warning-500">
-              <AlertTriangle className="h-8 w-8" />
-            </div>
-            <AlertDialogPrimitive.Title className="text-2xl font-semibold text-foreground">
+          <AlertDialogPrimitive.Overlay className="fixed inset-0 z-[60] bg-[var(--palette-overlay)]" />
+          <AlertDialogPrimitive.Content className="ae-dialog fixed left-[50%] top-[50%] z-[70] translate-x-[-50%] translate-y-[-50%] justify-items-center text-center">
+            <AlertTriangle className="h-8 w-8 text-destructive" />
+            <AlertDialogPrimitive.Title className="text-base font-bold">
               {t("settings.showRealNameWarningTitle")}
             </AlertDialogPrimitive.Title>
-            <AlertDialogPrimitive.Description className="mt-4 text-sm leading-6 text-muted-foreground">
+            <AlertDialogPrimitive.Description className="ae-dim">
               {t("settings.showRealNameWarningDesc")}
             </AlertDialogPrimitive.Description>
-            <div className="mt-6 flex justify-center gap-3">
-              <AlertDialogPrimitive.Action asChild>
-                <Button
-                  onClick={confirmRealName}
-                  className="bg-warning-500 text-neutral-900 shadow-md shadow-warning-500/20 transition-all hover:bg-warning-400 hover:shadow-lg hover:shadow-warning-500/30 active:scale-95 active:bg-warning-500"
-                >
-                  <AlertTriangle className="h-4 w-4" />
-                  {t("settings.showRealNameWarningConfirm")}
-                </Button>
+            <div className="ae-bar">
+              <AlertDialogPrimitive.Action
+                className="ae-key"
+                data-danger
+                onClick={confirmRealName}
+              >
+                <AlertTriangle />
+                {t("settings.showRealNameWarningConfirm")}
               </AlertDialogPrimitive.Action>
-              <AlertDialogPrimitive.Cancel asChild>
-                <Button
-                  variant="secondary"
-                  onClick={cancelRealName}
-                  className="transition-all hover:border-foreground/30 active:scale-95"
-                >
-                  {t("frontend.word.cancel")}
-                </Button>
+              <AlertDialogPrimitive.Cancel className="ae-key">
+                {t("frontend.word.cancel")}
               </AlertDialogPrimitive.Cancel>
             </div>
           </AlertDialogPrimitive.Content>

@@ -19,8 +19,10 @@ interface ConfigState {
   hasSeenTierIntro: boolean;
   lastCheckMenu: CheckMenuOptions;
   lastCheckTab: CheckTabOptions;
-  lastSearchMenu: CheckMenuOptions;
   lastAnalysisMenu: AnalysisMenuOptions;
+  lastVideoBoss: string | null;
+  videoShowOwned: boolean;
+  videoClearableOnly: boolean;
   setPopupOnCheck: (popup: PopupOnCheckOptions) => void;
   toggleTheme: (theme: ThemeOptions) => void;
   setDisplayMode: (mode: DisplayMode) => void;
@@ -30,8 +32,10 @@ interface ConfigState {
   setHasSeenTierIntro: (seen: boolean) => void;
   updateLastCheckMenu: (option: CheckMenuOptions) => void;
   updateLastCheckTab: (option: CheckTabOptions) => void;
-  updateLastSearchMenu: (option: CheckMenuOptions) => void;
   updateLastAnalysisMenu: (option: AnalysisMenuOptions) => void;
+  updateLastVideoBoss: (bossID: string) => void;
+  setVideoShowOwned: (enabled: boolean) => void;
+  setVideoClearableOnly: (enabled: boolean) => void;
 }
 
 const useConfigStore = create(
@@ -46,8 +50,10 @@ const useConfigStore = create(
       hasSeenTierIntro: false,
       lastCheckMenu: CheckMenuOptions.characters,
       lastCheckTab: CheckTabOptions.inven,
-      lastSearchMenu: CheckMenuOptions.characters,
       lastAnalysisMenu: AnalysisMenuOptions.stardream,
+      lastVideoBoss: null,
+      videoShowOwned: false,
+      videoClearableOnly: false,
       setPopupOnCheck: (popup) => set({ popupOnCheck: popup }),
       toggleTheme: (theme) => set({ theme }),
       setDisplayMode: (mode) => set({ displayMode: mode }),
@@ -57,39 +63,42 @@ const useConfigStore = create(
       setHasSeenTierIntro: (seen) => set({ hasSeenTierIntro: seen }),
       updateLastCheckMenu: (option) => set({ lastCheckMenu: option }),
       updateLastCheckTab: (option) => set({ lastCheckTab: option }),
-      updateLastSearchMenu: (option) => set({ lastSearchMenu: option }),
       updateLastAnalysisMenu: (option) => set({ lastAnalysisMenu: option }),
+      updateLastVideoBoss: (bossID) => set({ lastVideoBoss: bossID }),
+      setVideoShowOwned: (enabled) => set({ videoShowOwned: enabled }),
+      setVideoClearableOnly: (enabled) => set({ videoClearableOnly: enabled }),
     }),
     {
       name: "AE_CONFIG_V3_1",
       storage: createJSONStorage(() => localStorage),
       migrate: (persistedState: unknown) => {
-        if (persistedState && typeof persistedState === 'object') {
+        if (persistedState && typeof persistedState === "object") {
           // Add displayMode to existing configs if it doesn't exist
-          if ('displayMode' in persistedState === false) {
-            (persistedState as ConfigState).displayMode = DisplayMode.pagination;
+          if ("displayMode" in persistedState === false) {
+            (persistedState as ConfigState).displayMode =
+              DisplayMode.pagination;
           }
           // Add colorBlindMode to existing configs if it doesn't exist
-          if ('colorBlindMode' in persistedState === false) {
+          if ("colorBlindMode" in persistedState === false) {
             (persistedState as ConfigState).colorBlindMode = false;
           }
           // Add showTierBadge to existing configs if it doesn't exist
-          if ('showTierBadge' in persistedState === false) {
+          if ("showTierBadge" in persistedState === false) {
             (persistedState as ConfigState).showTierBadge = false;
           }
           // Add showRealName to existing configs if it doesn't exist
-          if ('showRealName' in persistedState === false) {
+          if ("showRealName" in persistedState === false) {
             (persistedState as ConfigState).showRealName = false;
           }
           // Add hasSeenTierIntro to existing configs if it doesn't exist
-          if ('hasSeenTierIntro' in persistedState === false) {
+          if ("hasSeenTierIntro" in persistedState === false) {
             (persistedState as ConfigState).hasSeenTierIntro = false;
           }
         }
         return persistedState as ConfigState;
       },
-    }
-  )
+    },
+  ),
 );
 
 export default useConfigStore;

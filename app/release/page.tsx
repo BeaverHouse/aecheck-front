@@ -1,7 +1,7 @@
 "use client";
 
-import ReleasePage from "@/components/pages/Release";
+import DocumentPage from "@/components/pages/Document";
 
 export default function Page() {
-  return <ReleasePage />;
+  return <DocumentPage name="release" />;
 }

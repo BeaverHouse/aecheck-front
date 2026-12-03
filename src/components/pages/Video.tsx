@@ -3,15 +3,12 @@ import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import CharacterAvatar from "../atoms/character/Avatar";
 import Loading from "../atoms/Loading";
-import useModalStore from "../../store/useModalStore";
+import SelectValueStack from "../atoms/SelectValueStack";
 import useCheckStore from "../../store/useCheckStore";
-import { ModalType } from "../../constants/enum";
+import useConfigStore from "../../store/useConfigStore";
 import { fetchAPI } from "../../util/api";
 import { getNumber } from "../../util/func";
-import { Calendar, Info, Play } from "lucide-react";
-import { Card, CardContent } from "@/components/ui/card";
-import { Checkbox } from "@/components/ui/checkbox";
-import { Label } from "@/components/ui/label";
+import { Calendar, Info } from "lucide-react";
 import {
   Select,
   SelectContent,
@@ -68,23 +65,23 @@ export function BossSelect({
 }) {
   const { t } = useTranslation();
   return (
-    <div className="flex w-full items-center gap-3 sm:w-auto">
-      <Label htmlFor="video-boss" className="shrink-0">
-        {t("video.boss")}
-      </Label>
-      <Select value={value} onValueChange={onChange}>
-        <SelectTrigger id="video-boss" className="w-full sm:w-72">
+    <Select value={value} onValueChange={onChange}>
+      <SelectTrigger>
+        <SelectValueStack
+          title={t("video.boss")}
+          rows={bossIDs.map((id) => t(id))}
+        >
           <SelectValue />
-        </SelectTrigger>
-        <SelectContent>
-          {bossIDs.map((id) => (
-            <SelectItem key={id} value={id}>
-              {t(id)}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
-    </div>
+        </SelectValueStack>
+      </SelectTrigger>
+      <SelectContent>
+        {bossIDs.map((id) => (
+          <SelectItem key={id} value={id}>
+            {t(id)}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
   );
 }
 
@@ -97,7 +94,7 @@ function Thumbnail({ video }: { video: BossVideo }) {
     <img
       src={`https://i.ytimg.com/vi/${video.id}/${thumbnailSizes[size]}.jpg`}
       alt={video.title}
-      className="aspect-video w-full object-cover"
+      className="ae-shot"
       onLoad={(event) => {
         if (
           event.currentTarget.naturalWidth <= 120 &&
@@ -120,58 +117,40 @@ function VideoCard({
   showOwned: boolean;
 }) {
   const { i18n } = useTranslation();
-  const setModal = useModalStore((state) => state.setModal);
   return (
-    <Card className="group overflow-hidden transition-shadow hover:shadow-lg">
-      <a
-        href={watchURL(video.id)}
-        target="_blank"
-        rel="noreferrer"
-        className="relative block"
-      >
-        <Thumbnail video={video} />
-        <div className="absolute inset-0 flex items-center justify-center bg-black/30 opacity-0 transition-opacity group-hover:opacity-100">
-          <Play className="h-10 w-10 fill-white text-white" />
-        </div>
-      </a>
-      <CardContent className="space-y-3 p-3">
-        <div className="space-y-1">
-          <a
-            href={watchURL(video.id)}
-            target="_blank"
-            rel="noreferrer"
-            className="line-clamp-2 text-sm leading-snug font-semibold hover:text-primary"
-          >
-            {video.title}
-          </a>
-          <p className="flex items-center gap-1 text-xs text-muted-foreground">
-            <Calendar className="h-3 w-3" />
-            {new Date(video.publishedAt).toLocaleDateString(i18n.language)}
-          </p>
-        </div>
-        {video.note && (
-          <p className="flex gap-1.5 rounded-md border border-amber-300/60 bg-amber-50 px-2.5 py-2 text-xs whitespace-pre-line text-amber-900 dark:border-amber-500/40 dark:bg-amber-950/40 dark:text-amber-100">
-            <Info className="mt-px h-3.5 w-3.5 shrink-0" />
-            {video.note}
-          </p>
-        )}
-        <div className="grid grid-cols-3 justify-items-center gap-x-2 gap-y-4 rounded-md bg-muted/60 px-2 py-4">
-          {video.party.map((id) => {
-            const info = characters.get(id);
-            return info ? (
-              <CharacterAvatar
-                key={id}
-                info={info}
-                disableShadow
-                disableGray={!showOwned}
-                disableTierRing
-                onClick={() => setModal(ModalType.character, id)}
-              />
-            ) : null;
-          })}
-        </div>
-      </CardContent>
-    </Card>
+    <a
+      className="ae-video"
+      href={watchURL(video.id)}
+      target="_blank"
+      rel="noreferrer"
+    >
+      <Thumbnail video={video} />
+      <b>{video.title}</b>
+      <span className="ae-label">
+        <Calendar />
+        {new Date(video.publishedAt).toLocaleDateString(i18n.language)}
+      </span>
+      {video.note && (
+        <span className="ae-label whitespace-pre-line">
+          <Info />
+          {video.note}
+        </span>
+      )}
+      <div className="ae-tiles">
+        {video.party.map((id) => {
+          const info = characters.get(id);
+          return info ? (
+            <CharacterAvatar
+              key={id}
+              info={info}
+              disableShadow
+              disableGray={!showOwned}
+              disableTierRing
+            />
+          ) : null;
+        })}
+      </div>
+    </a>
   );
 }
 
@@ -206,14 +185,14 @@ function BossVideos({
   );
   if (videos.length === 0) {
     return (
-      <p className="py-10 text-center text-sm text-muted-foreground">
+      <p className="ae-dim py-10 text-center">
         {t(clearableOnly ? "video.noneClearable" : "video.empty")}
       </p>
     );
   }
 
   return (
-    <div className="grid grid-cols-[repeat(auto-fill,minmax(18rem,1fr))] gap-4">
+    <div className="ae-videos">
       {videos.map((video) => (
         <VideoCard
           key={video.id}
@@ -237,50 +216,53 @@ function Option({
 }) {
   const { t } = useTranslation();
   return (
-    <div className="flex items-center gap-2">
-      <Checkbox
-        id={id}
+    <label className="ae-check">
+      <input
+        type="checkbox"
         checked={checked}
-        onCheckedChange={(value) => onChange(value === true)}
+        onChange={(event) => onChange(event.target.checked)}
       />
-      <Label htmlFor={id} className="cursor-pointer text-sm">
-        {t(`video.${id}`)}
-      </Label>
-    </div>
+      {t(`video.${id}`)}
+    </label>
   );
 }
 
 function VideoPage() {
   const { t } = useTranslation();
-  const [bossID, setBossID] = useState<string>();
-  const [showOwned, setShowOwned] = useState(false);
-  const [clearableOnly, setClearableOnly] = useState(false);
+  const {
+    lastVideoBoss,
+    videoShowOwned: showOwned,
+    videoClearableOnly: clearableOnly,
+    updateLastVideoBoss: setBossID,
+    setVideoShowOwned: setShowOwned,
+    setVideoClearableOnly: setClearableOnly,
+  } = useConfigStore();
   const hall = useHallData();
 
   if (!hall) return <Loading />;
 
-  const selected = bossID ?? hall.bossIDs[0];
+  // A remembered boss can since have left the list.
+  const selected =
+    hall.bossIDs.find((id) => id === lastVideoBoss) ?? hall.bossIDs[0];
 
   return (
-    <div className="flex-grow space-y-4 bg-background px-4 py-6">
-      <div className="space-y-2">
-        <h2 className="text-lg font-semibold">{t("frontend.menu.video")}</h2>
-        <p className="text-sm text-muted-foreground">
-          {t("video.description")}
-        </p>
-      </div>
-      <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+    <main className="ae-main">
+      <h1 className="ae-heading">{t("frontend.menu.video")}</h1>
+      <div className="ae-dim">{t("video.description")}</div>
+      <div className="ae-bar">
         <BossSelect
           bossIDs={hall.bossIDs}
           value={selected}
           onChange={setBossID}
         />
-        <Option id="showOwned" checked={showOwned} onChange={setShowOwned} />
-        <Option
-          id="clearableOnly"
-          checked={clearableOnly}
-          onChange={setClearableOnly}
-        />
+        <div className="ae-options">
+          <Option id="showOwned" checked={showOwned} onChange={setShowOwned} />
+          <Option
+            id="clearableOnly"
+            checked={clearableOnly}
+            onChange={setClearableOnly}
+          />
+        </div>
       </div>
       {selected && (
         <BossVideos
@@ -290,7 +272,7 @@ function VideoPage() {
           clearableOnly={clearableOnly}
         />
       )}
-    </div>
+    </main>
   );
 }
 

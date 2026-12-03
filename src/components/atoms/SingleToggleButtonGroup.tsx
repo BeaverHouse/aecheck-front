@@ -1,5 +1,4 @@
 import React from "react";
-import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 interface SingleToggleButtonGroupProps<T> {
@@ -8,8 +7,6 @@ interface SingleToggleButtonGroupProps<T> {
   onChange: (value: T) => void;
   getLabel: (option: T) => string | React.ReactNode;
   className?: string;
-  buttonClassName?: string;
-  size?: "default" | "sm" | "lg" | "icon";
 }
 
 function SingleToggleButtonGroup<T extends string | number | boolean>({
@@ -18,36 +15,38 @@ function SingleToggleButtonGroup<T extends string | number | boolean>({
   onChange,
   getLabel,
   className,
-  buttonClassName,
-  size = "sm",
 }: SingleToggleButtonGroupProps<T>) {
-  return (
-    <div className={cn("inline-flex rounded-md shadow-sm gap-0", className)} role="group">
-      {options.map((option, index) => {
-        const isSelected = value === option;
-        const isFirst = index === 0;
-        const isLast = index === options.length - 1;
+  const group = React.useRef<HTMLDivElement>(null);
 
-        return (
-          <Button
-            key={String(option)}
-            variant={isSelected ? "default" : "outline"}
-            size={size}
-            onClick={() => onChange(option)}
-            className={cn(
-              "relative focus:z-10 transition-all",
-              !isFirst && !isLast && "rounded-none",
-              isFirst && "rounded-r-none",
-              isLast && "rounded-l-none",
-              !isFirst && !isSelected && "border-l-0",
-              isSelected && "z-10",
-              buttonClassName
-            )}
-          >
-            {getLabel(option)}
-          </Button>
-        );
-      })}
+  // A choice too long for its row scrolls sideways; the chosen key stays in view.
+  React.useEffect(() => {
+    const choice = group.current;
+    const lit = choice?.querySelector<HTMLElement>("[data-lit]");
+    if (!choice || !lit) return;
+    const start =
+      lit.getBoundingClientRect().left -
+      choice.getBoundingClientRect().left +
+      choice.scrollLeft;
+    choice.scrollLeft = Math.min(
+      start,
+      Math.max(choice.scrollLeft, start + lit.offsetWidth - choice.clientWidth),
+    );
+  }, [value]);
+
+  return (
+    <div ref={group} className={cn("ae-choice", className)} role="group">
+      {options.map((option) => (
+        <button
+          key={String(option)}
+          type="button"
+          className="ae-key"
+          data-lit={value === option ? "" : undefined}
+          aria-pressed={value === option}
+          onClick={() => onChange(option)}
+        >
+          {getLabel(option)}
+        </button>
+      ))}
     </div>
   );
 }
