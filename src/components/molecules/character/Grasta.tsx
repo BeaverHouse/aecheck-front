@@ -2,8 +2,7 @@ import React from "react";
 import useCheckStore from "../../../store/useCheckStore";
 import { useTranslation } from "react-i18next";
 import { getNumber, getStep } from "../../../util/func";
-import SingleToggleButtonGroup from "../../atoms/SingleToggleButtonGroup";
-import { CheckEntry } from "../CheckEntries";
+import { CheckEntry, EntryChoice } from "../CheckEntries";
 
 const CharacterGrasta: React.FC<CharacterSummary> = (info) => {
   const { grasta, setGrasta } = useCheckStore();
@@ -23,10 +22,12 @@ const CharacterGrasta: React.FC<CharacterSummary> = (info) => {
 
   return (
     <CheckEntry info={info} label={t(`book.${info.id}`)}>
-      <SingleToggleButtonGroup
+      <EntryChoice
+        name={t("frontend.word.grasta")}
         options={[0, 1, 2]}
         value={getStep(id, grasta)}
         onChange={changeGrasta}
+        getText={(step) => t(`grasta.${step}`)}
         getLabel={(step) => (
           <img
             src={`${process.env.NEXT_PUBLIC_CDN_URL}/icon/grasta${step}.png`}

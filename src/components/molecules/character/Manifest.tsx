@@ -5,8 +5,7 @@ import { useTranslation } from "react-i18next";
 import { getCharacterName, getNumber, getStep } from "../../../util/func";
 import { ManifestStatus } from "../../../constants/enum";
 import useConfigStore from "../../../store/useConfigStore";
-import SingleToggleButtonGroup from "../../atoms/SingleToggleButtonGroup";
-import { CheckEntry } from "../CheckEntries";
+import { CheckEntry, EntryChoice } from "../CheckEntries";
 
 interface CharacterManifestProps {
   info: CharacterSummary;
@@ -55,10 +54,12 @@ const CharacterManifest: React.FC<CharacterManifestProps> = ({
       {!manifestAvailable ? (
         <span className="ae-dim">{t(`frontend.manifest.alert.${status}`)}</span>
       ) : info.maxManifest > 0 ? (
-        <SingleToggleButtonGroup
+        <EntryChoice
+          name={t("frontend.word.manifest")}
           options={Array.from({ length: info.maxManifest + 1 }, (_, i) => i)}
           value={currentStep}
           onChange={changeManifest}
+          getText={(step) => t(`frontend.manifest.step${step}`)}
           getLabel={(step) =>
             step === 0 ? (
               <>

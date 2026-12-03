@@ -3,8 +3,7 @@ import useCheckStore from "../../../store/useCheckStore";
 import { useTranslation } from "react-i18next";
 import { getCharacterName, getNumber, getStep } from "../../../util/func";
 import useConfigStore from "../../../store/useConfigStore";
-import SingleToggleButtonGroup from "../../atoms/SingleToggleButtonGroup";
-import { CheckEntry } from "../CheckEntries";
+import { CheckEntry, EntryChoice } from "../CheckEntries";
 
 const CharacterStaralign: React.FC<CharacterSummary> = (info) => {
   const { inven, staralign, setStaralign } = useCheckStore();
@@ -26,11 +25,12 @@ const CharacterStaralign: React.FC<CharacterSummary> = (info) => {
   return (
     <CheckEntry info={info} label={getCharacterName(info, t, showRealName)}>
       {inven.includes(id) ? (
-        <SingleToggleButtonGroup
+        <EntryChoice
+          name={t("frontend.word.staralign")}
           options={[0, 1, 2, 3]}
           value={getStep(id, staralign)}
           onChange={changeStaralign}
-          getLabel={String}
+          getText={String}
         />
       ) : (
         <span className="ae-dim">{t(`frontend.status.not-owned`)}</span>

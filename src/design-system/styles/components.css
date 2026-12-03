@@ -744,25 +744,39 @@ textarea.ae-field {
 }
 .ae-entry {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-lg);
   min-width: 0;
 }
-/* A row too narrow for its keys beside the portrait sets them under it. */
 .ae-entry > .ae-group {
   flex: 1;
-  min-width: min-content;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
 }
-/* In a row each key is as wide as its own label, and the keys after a choice move to the next
-   line before the choice gives way. */
-.ae-entry .ae-choice {
-  flex: 1;
-  grid-auto-columns: auto;
-  min-width: min-content;
-}
+/* A row keeps everything on one line. */
 .ae-entry .ae-bar {
+  flex-wrap: nowrap;
   min-height: var(--layout-control-height);
+}
+/* Each key is as wide as its own label. Where the keys do not fit, a select takes their place
+   and the keys stay laid out, unseen, to be measured again. */
+.ae-entry-choice {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+.ae-entry-choice .ae-choice {
+  grid-auto-columns: auto;
+}
+.ae-entry-choice[data-narrow] > .ae-choice {
+  position: absolute;
+  visibility: hidden;
+}
+.ae-entry-choice > .ae-select {
+  width: 100%;
+}
+.ae-entry-choice:not([data-narrow]) > .ae-select {
+  display: none;
 }
 /* Buddies: each a panel of its own, the buddy at one end and the link out at the other. Between
    them stands the small face of the character it belongs to, or where it is found. */
