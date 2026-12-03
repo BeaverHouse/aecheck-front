@@ -1,4 +1,5 @@
 import React from "react";
+import { X } from "lucide-react";
 import useCheckStore from "../../../store/useCheckStore";
 import { useTranslation } from "react-i18next";
 import { getCharacterName, getNumber, getStep } from "../../../util/func";
@@ -58,7 +59,16 @@ const CharacterManifest: React.FC<CharacterManifestProps> = ({
           options={Array.from({ length: info.maxManifest + 1 }, (_, i) => i)}
           value={currentStep}
           onChange={changeManifest}
-          getLabel={(step) => t(`frontend.manifest.step${step}`)}
+          getLabel={(step) =>
+            step === 0 ? (
+              <>
+                <X />
+                <span className="sr-only">{t("frontend.manifest.step0")}</span>
+              </>
+            ) : (
+              t(`frontend.manifest.step${step}`)
+            )
+          }
         />
       ) : (
         <span className="ae-dim">{t("frontend.manifest.step0")}</span>

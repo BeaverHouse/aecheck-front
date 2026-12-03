@@ -738,20 +738,28 @@ textarea.ae-field {
    the keys that set it. */
 .ae-entries {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(var(--layout-entry-width), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(var(--layout-entry-width), 100%), 1fr));
   gap: var(--space-xl);
   padding: var(--space-xs) 0;
 }
 .ae-entry {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-lg);
   min-width: 0;
 }
-.ae-entry > .ae-group,
+/* A row too narrow for its keys beside the portrait sets them under it. */
+.ae-entry > .ae-group {
+  flex: 1;
+  min-width: min-content;
+}
+/* In a row each key is as wide as its own label, and the keys after a choice move to the next
+   line before the choice gives way. */
 .ae-entry .ae-choice {
   flex: 1;
-  min-width: 0;
+  grid-auto-columns: auto;
+  min-width: min-content;
 }
 .ae-entry .ae-bar {
   min-height: var(--layout-control-height);
@@ -760,7 +768,7 @@ textarea.ae-field {
    them stands the small face of the character it belongs to, or where it is found. */
 .ae-buddies {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(var(--layout-entry-width), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(var(--layout-entry-width), 100%), 1fr));
   gap: var(--space-lg);
 }
 .ae-buddy {

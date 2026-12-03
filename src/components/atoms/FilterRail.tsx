@@ -153,7 +153,14 @@ function FilterRail({ open, onClose }: FilterRailProps) {
         options={[0, 1, 2]}
         value={grastaStatusFilter}
         onChange={setGrastaStatusFilter}
-        getLabel={(opt) => t(`grasta.${opt}`)}
+        getLabel={(opt) => (
+          <img
+            className="size-7"
+            src={`${cdnURL}/icon/grasta${opt}.png`}
+            alt={t(`grasta.${opt}`)}
+            title={t(`grasta.${opt}`)}
+          />
+        )}
       />,
       invenGroup,
     ],
@@ -164,9 +171,7 @@ function FilterRail({ open, onClose }: FilterRailProps) {
         options={[0, 1, 2, 3]}
         value={staralignStatusFilter}
         onChange={setStaralignStatusFilter}
-        getLabel={(opt) =>
-          opt === 3 ? t("filter.awakened") : t("filter.gauge", { n: opt })
-        }
+        getLabel={(opt) => (opt === 3 ? t("filter.awakened") : `${opt}/3`)}
       />,
       invenGroup,
     ],
