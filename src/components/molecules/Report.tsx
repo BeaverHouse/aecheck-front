@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import CharacterAvatar from "../atoms/character/Avatar";
 import useModalStore from "../../store/useModalStore";
 import { ModalType } from "../../constants/enum";
+import styles from "./Report.module.css";
 
 export const reportId = "ae-report";
 
@@ -68,14 +69,50 @@ export function Portraits({
 export function SectionTitle({
   title,
   count,
+  disclosure,
 }: {
   title: string;
   count: number;
+  disclosure?: {
+    open: boolean;
+    controls: string;
+    toggle: () => void;
+  };
 }) {
-  return (
-    <h2 className="ae-title">
-      {title}
+  const { t } = useTranslation();
+  const label = (
+    <>
+      <span>{title}</span>
       <span className="ae-dim">{count}</span>
+    </>
+  );
+  return (
+    <h2
+      className={
+        disclosure
+          ? `${styles.collapsible} ${disclosure.open ? "" : styles.excluded}`
+          : "ae-title"
+      }
+    >
+      {disclosure ? (
+        <button
+          type="button"
+          className={styles.trigger}
+          aria-expanded={disclosure.open}
+          aria-controls={disclosure.controls}
+          onClick={disclosure.toggle}
+        >
+          <span className={`ae-title ${styles.label}`}>{label}</span>
+          <span
+            className={`ae-key ${styles.action}`}
+            data-lit={disclosure.open ? undefined : ""}
+          >
+            {t(disclosure.open ? "report.collapse" : "report.expand")}
+          </span>
+        </button>
+      ) : (
+        label
+      )}
     </h2>
   );
 }

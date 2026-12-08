@@ -2,6 +2,10 @@
 
 Only the changes that matter, recorded from November 2026.
 
+## 2026-12-08
+
+- Restored collapsing and expanding analysis sections.
+
 ## 2026-12-03
 
 ### New design

@@ -16,6 +16,7 @@ import {
   SectionTitle,
   reportId,
 } from "../../molecules/Report";
+import styles from "../../molecules/Report.module.css";
 
 const cdnURL = process.env.NEXT_PUBLIC_CDN_URL;
 
@@ -25,6 +26,7 @@ const LegacyAnalysis: React.FC<ReportProps> = ({
   menu,
 }) => {
   const [WeaponSort, setWeaponSort] = React.useState(false);
+  const [closedSections, setClosedSections] = React.useState<string[]>([]);
   const { inven } = useCheckStore();
   const { t } = useTranslation();
 
@@ -73,16 +75,19 @@ const LegacyAnalysis: React.FC<ReportProps> = ({
 
   const sections = [
     {
+      id: "not-owned",
       title: t("frontend.analyze.legacy.notowned"),
       characters: notOwned,
       parts: byCategory(notOwned),
     },
     {
+      id: "four-star",
       title: t("frontend.analyze.legacy.onlyfour"),
       characters: onlyFour,
       parts: byCategory(onlyFour),
     },
     {
+      id: "class-change",
       title: t("frontend.analyze.legacy.classchange"),
       characters: ccAvailable,
       parts: Object.values(AECharacterStyles)
@@ -96,6 +101,7 @@ const LegacyAnalysis: React.FC<ReportProps> = ({
         )),
     },
     {
+      id: "owned",
       title: t("frontend.analyze.legacy.owned"),
       characters: owned,
       parts: (WeaponSort ? AEData.weaponTags : AEData.elementTags).map(
@@ -143,21 +149,40 @@ const LegacyAnalysis: React.FC<ReportProps> = ({
         </div>
       </div>
       <Report title={title}>
-        <div className="ae-stats">
+        <div className={`ae-stats ${styles.summary}`}>
           {[...sections].reverse().map((section) => (
-            <div key={section.title} className="ae-stat">
+            <div
+              key={section.title}
+              className={`ae-stat ${closedSections.includes(section.id) ? styles.excluded : ""}`}
+            >
               <b>{section.characters.length}</b>
               {section.title}
             </div>
           ))}
         </div>
         {sections.map((section) => (
-          <React.Fragment key={section.title}>
+          <React.Fragment key={section.id}>
             <SectionTitle
               title={section.title}
               count={section.characters.length}
+              disclosure={{
+                open: !closedSections.includes(section.id),
+                controls: `analysis-${section.id}`,
+                toggle: () =>
+                  setClosedSections((closed) =>
+                    closed.includes(section.id)
+                      ? closed.filter((id) => id !== section.id)
+                      : [...closed, section.id],
+                  ),
+              }}
             />
-            {section.parts}
+            <div
+              id={`analysis-${section.id}`}
+              className={styles.panel}
+              hidden={closedSections.includes(section.id)}
+            >
+              {section.parts}
+            </div>
           </React.Fragment>
         ))}
       </Report>

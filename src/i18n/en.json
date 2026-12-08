@@ -1,4 +1,6 @@
 {
+  "report.collapse": "Collapse",
+  "report.expand": "Expand",
   "frontend.download.loading": "Creating the image.",
   "frontend.download.save": "Save as image",
   "frontend.menu.analysis": "Analysis",
@@ -59,7 +61,7 @@
   "check.viewOnlyNote": "This one isn't checked. Press to see its details",
   "check.entryNote": "Press a portrait to see its details",
   "check.viewOnlyDetail": "A ☆4-only character cannot be checked.",
-  "announce.desc":"The site has a new design and a guide. If a buddy was not checked with its character, uncheck the character and check it again.",
+  "announce.desc": "Restored collapsing and expanding analysis sections.",
   "announce.release": "See the release notes",
   "screenshot.title": "Check from screenshots",
   "screenshot.button": "Screenshot",
