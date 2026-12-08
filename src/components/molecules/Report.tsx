@@ -1,4 +1,4 @@
-import { Fragment, type ReactNode } from "react";
+import { Fragment, useId, useState, type ReactNode } from "react";
 import dayjs from "dayjs";
 import { useTranslation } from "react-i18next";
 import CharacterAvatar from "../atoms/character/Avatar";
@@ -120,10 +120,14 @@ export function SectionTitle({
 /** Sections that may share portraits, each its title and its portraits; a cat's smile when none is left. */
 export function ReportSections({
   sections,
+  summary = false,
 }: {
-  sections: { label: string; value: CharacterSummary[] }[];
+  sections: { label: string; value: CharacterSummary[]; content?: ReactNode }[];
+  summary?: boolean;
 }) {
   const { t } = useTranslation();
+  const id = useId();
+  const [closedSections, setClosedSections] = useState<string[]>([]);
   const filled = sections.filter((section) => section.value.length > 0);
   if (filled.length === 0)
     return (
@@ -132,12 +136,48 @@ export function ReportSections({
         <h2 className="ae-heading">{t("frontend.analyze.whitekey.empty")}</h2>
       </div>
     );
-  return filled.map((section) => (
-    <Fragment key={section.label}>
-      <SectionTitle title={t(section.label)} count={section.value.length} />
-      <Portraits characters={section.value} />
-    </Fragment>
-  ));
+  return (
+    <>
+      {summary && (
+        <div className={`ae-stats ${styles.summary}`}>
+          {[...filled].reverse().map((section) => (
+            <div
+              key={section.label}
+              className={`ae-stat ${closedSections.includes(section.label) ? styles.excluded : ""}`}
+            >
+              <b>{section.value.length}</b>
+              {t(section.label)}
+            </div>
+          ))}
+        </div>
+      )}
+      {filled.map((section, index) => (
+        <Fragment key={section.label}>
+          <SectionTitle
+            title={t(section.label)}
+            count={section.value.length}
+            disclosure={{
+              open: !closedSections.includes(section.label),
+              controls: `${id}-${index}`,
+              toggle: () =>
+                setClosedSections((closed) =>
+                  closed.includes(section.label)
+                    ? closed.filter((label) => label !== section.label)
+                    : [...closed, section.label],
+                ),
+            }}
+          />
+          <div
+            id={`${id}-${index}`}
+            className={styles.panel}
+            hidden={closedSections.includes(section.label)}
+          >
+            {section.content ?? <Portraits characters={section.value} />}
+          </div>
+        </Fragment>
+      ))}
+    </>
+  );
 }
 
 /** A part of a section: its name on the diamond rule, its count, then its portraits. */

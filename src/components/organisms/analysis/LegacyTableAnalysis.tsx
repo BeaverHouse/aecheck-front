@@ -6,7 +6,12 @@ import { AEData } from "../../../constants";
 import { AECharacterStyles } from "../../../constants/enum";
 import DownloadButton from "../../atoms/button/Download";
 import useConfigStore from "../../../store/useConfigStore";
-import { Portraits, Report, reportId } from "../../molecules/Report";
+import {
+  Portraits,
+  Report,
+  ReportSections,
+  reportId,
+} from "../../molecules/Report";
 
 const cdnURL = process.env.NEXT_PUBLIC_CDN_URL;
 
@@ -33,6 +38,7 @@ const LegacyTableAnalysis: React.FC<ReportProps> = ({
 
   const baseCharacters = allCharacters
     .concat()
+    .filter((character) => character.style !== AECharacterStyles.four)
     .sort(createCharacterNameSorter(t, i18n.language, showRealName));
 
   return (
@@ -44,31 +50,41 @@ const LegacyTableAnalysis: React.FC<ReportProps> = ({
         </div>
       </div>
       <Report title={title} wide>
-        <div
-          className="ae-matrix"
-          style={{ "--columns": AEData.elementTags.length } as CSSProperties}
-        >
-          <span data-axis="across down" />
-          {AEData.elementTags.map((element) => (
-            <Axis key={element} tag={element} axis="across" />
-          ))}
-          {AEData.weaponTags.map((weapon) => (
-            <React.Fragment key={weapon}>
-              <Axis tag={weapon} axis="down" />
-              {AEData.elementTags.map((element) => (
-                <Portraits
-                  key={element}
-                  disableGray={false}
-                  characters={baseCharacters.filter(
-                    (c) =>
-                      arrAllIncludes(c.personalityIds, [weapon, element]) &&
-                      c.style !== AECharacterStyles.four,
-                  )}
-                />
-              ))}
-            </React.Fragment>
-          ))}
-        </div>
+        <ReportSections
+          sections={[
+            {
+              label: title,
+              value: baseCharacters,
+              content: (
+                <div
+                  className="ae-matrix"
+                  style={
+                    { "--columns": AEData.elementTags.length } as CSSProperties
+                  }
+                >
+                  <span data-axis="across down" />
+                  {AEData.elementTags.map((element) => (
+                    <Axis key={element} tag={element} axis="across" />
+                  ))}
+                  {AEData.weaponTags.map((weapon) => (
+                    <React.Fragment key={weapon}>
+                      <Axis tag={weapon} axis="down" />
+                      {AEData.elementTags.map((element) => (
+                        <Portraits
+                          key={element}
+                          disableGray={false}
+                          characters={baseCharacters.filter((c) =>
+                            arrAllIncludes(c.personalityIds, [weapon, element]),
+                          )}
+                        />
+                      ))}
+                    </React.Fragment>
+                  ))}
+                </div>
+              ),
+            },
+          ]}
+        />
       </Report>
     </>
   );

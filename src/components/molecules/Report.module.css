@@ -39,6 +39,7 @@
 
 .panel {
   display: grid;
+  min-width: 0;
   gap: var(--space-lg);
 }
 
