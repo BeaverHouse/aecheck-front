@@ -1,4 +1,6 @@
 {
+  "report.collapse": "閉じる",
+  "report.expand": "開く",
   "frontend.download.loading": "画像を作成しています。",
   "frontend.download.save": "画像で保存",
   "frontend.menu.analysis": "分析",
@@ -59,7 +61,7 @@
   "check.viewOnlyNote": "チェック対象外です。タップで詳細を見られます",
   "check.entryNote": "キャラをタップすると詳細を見られます",
   "check.viewOnlyDetail": "☆4専用キャラクターはチェック対象外です。",
-  "announce.desc":"デザインを新しくし、使い方ガイドを追加しました。バディが一緒にチェックされていない場合は、キャラクターのチェックを外してからもう一度チェックしてください。",
+  "announce.desc": "分析結果の折りたたみ・展開機能を復元しました。",
   "announce.release": "リリースノートを見る",
   "screenshot.title": "スクリーンショットでチェック",
   "screenshot.button": "スクショ",

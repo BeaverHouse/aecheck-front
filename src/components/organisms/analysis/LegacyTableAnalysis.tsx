@@ -33,6 +33,7 @@ const LegacyTableAnalysis: React.FC<ReportProps> = ({
 
   const baseCharacters = allCharacters
     .concat()
+    .filter((character) => character.style !== AECharacterStyles.four)
     .sort(createCharacterNameSorter(t, i18n.language, showRealName));
 
   return (
@@ -59,10 +60,8 @@ const LegacyTableAnalysis: React.FC<ReportProps> = ({
                 <Portraits
                   key={element}
                   disableGray={false}
-                  characters={baseCharacters.filter(
-                    (c) =>
-                      arrAllIncludes(c.personalityIds, [weapon, element]) &&
-                      c.style !== AECharacterStyles.four,
+                  characters={baseCharacters.filter((c) =>
+                    arrAllIncludes(c.personalityIds, [weapon, element]),
                   )}
                 />
               ))}

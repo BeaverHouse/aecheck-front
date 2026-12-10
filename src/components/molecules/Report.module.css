@@ -1,0 +1,73 @@
+.band:global(.ae-band),
+.band > .brand {
+  height: auto;
+  min-height: var(--space-2xl);
+}
+
+.brand {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+
+.collapsible {
+  margin-top: var(--space-lg);
+}
+
+.trigger {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-lg);
+  width: 100%;
+  min-height: calc(var(--space-2xl) + var(--space-xs));
+  cursor: pointer;
+}
+
+.trigger:focus-visible {
+  outline: 2px solid var(--primary);
+  border-radius: var(--radius-control);
+}
+
+.label {
+  min-width: 0;
+  margin-top: 0;
+}
+
+.label::before,
+.label::after {
+  min-width: var(--space-lg);
+}
+
+.label > :last-child {
+  flex-shrink: 0;
+}
+
+.action {
+  border-radius: 50%;
+}
+
+.panel {
+  display: grid;
+  min-width: 0;
+  gap: var(--space-lg);
+}
+
+.panel[hidden] {
+  display: none;
+}
+
+:global(.ae-report[data-export]) .trigger {
+  grid-template-columns: minmax(0, 1fr);
+  min-height: 0;
+}
+
+:global(.ae-report[data-export]) .action,
+:global(.ae-report[data-export]) .excluded,
+:global(.ae-report[data-export]) .summary:not(:has(> :not(.excluded))) {
+  display: none;
+}
+
+:global(.ae-report[data-export]) .summary > :nth-child(1 of :not(.excluded)) {
+  border-left: 0;
+}

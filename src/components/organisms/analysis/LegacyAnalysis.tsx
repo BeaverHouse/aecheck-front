@@ -13,7 +13,7 @@ import SingleToggleButtonGroup from "../../atoms/SingleToggleButtonGroup";
 import {
   Report,
   ReportPart,
-  SectionTitle,
+  ReportSections,
   reportId,
 } from "../../molecules/Report";
 
@@ -73,19 +73,19 @@ const LegacyAnalysis: React.FC<ReportProps> = ({
 
   const sections = [
     {
-      title: t("frontend.analyze.legacy.notowned"),
-      characters: notOwned,
-      parts: byCategory(notOwned),
+      label: "frontend.analyze.legacy.notowned",
+      value: notOwned,
+      content: byCategory(notOwned),
     },
     {
-      title: t("frontend.analyze.legacy.onlyfour"),
-      characters: onlyFour,
-      parts: byCategory(onlyFour),
+      label: "frontend.analyze.legacy.onlyfour",
+      value: onlyFour,
+      content: byCategory(onlyFour),
     },
     {
-      title: t("frontend.analyze.legacy.classchange"),
-      characters: ccAvailable,
-      parts: Object.values(AECharacterStyles)
+      label: "frontend.analyze.legacy.classchange",
+      value: ccAvailable,
+      content: Object.values(AECharacterStyles)
         .filter((style) => style !== AECharacterStyles.four)
         .map((style) => (
           <ReportPart
@@ -96,9 +96,9 @@ const LegacyAnalysis: React.FC<ReportProps> = ({
         )),
     },
     {
-      title: t("frontend.analyze.legacy.owned"),
-      characters: owned,
-      parts: (WeaponSort ? AEData.weaponTags : AEData.elementTags).map(
+      label: "frontend.analyze.legacy.owned",
+      value: owned,
+      content: (WeaponSort ? AEData.weaponTags : AEData.elementTags).map(
         (tag) => (
           <ReportPart
             key={tag}
@@ -120,7 +120,7 @@ const LegacyAnalysis: React.FC<ReportProps> = ({
         ),
       ),
     },
-  ].filter((section) => section.characters.length > 0);
+  ];
 
   return (
     <>
@@ -143,23 +143,7 @@ const LegacyAnalysis: React.FC<ReportProps> = ({
         </div>
       </div>
       <Report title={title}>
-        <div className="ae-stats">
-          {[...sections].reverse().map((section) => (
-            <div key={section.title} className="ae-stat">
-              <b>{section.characters.length}</b>
-              {section.title}
-            </div>
-          ))}
-        </div>
-        {sections.map((section) => (
-          <React.Fragment key={section.title}>
-            <SectionTitle
-              title={section.title}
-              count={section.characters.length}
-            />
-            {section.parts}
-          </React.Fragment>
-        ))}
+        <ReportSections sections={sections} summary />
       </Report>
     </>
   );
