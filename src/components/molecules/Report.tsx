@@ -5,7 +5,6 @@ import { ChevronDown, ChevronUp } from "lucide-react";
 import CharacterAvatar from "../atoms/character/Avatar";
 import useModalStore from "../../store/useModalStore";
 import { ModalType } from "../../constants/enum";
-import styles from "./Report.module.css";
 
 export const reportId = "ae-report";
 
@@ -25,12 +24,12 @@ export function Report({
       className="ae-report"
       data-wide={wide ? "" : undefined}
     >
-      <header className={`ae-band ${styles.band}`}>
+      <header className="ae-band">
         <span className="ae-label">
           <i className="ae-cat" />
           AE Check
         </span>
-        <b className={`ae-brand ${styles.brand}`}>{title}</b>
+        <b className="ae-brand">{title}</b>
         <span className="ae-label">{dayjs().format("YYYY-MM-DD")}</span>
       </header>
       {children}
@@ -89,24 +88,20 @@ export function SectionTitle({
   );
   return (
     <h2
-      className={
-        disclosure
-          ? `${styles.collapsible} ${disclosure.open ? "" : styles.excluded}`
-          : "ae-title"
-      }
+      className={disclosure ? "ae-fold" : "ae-title"}
+      data-closed={disclosure && !disclosure.open ? "" : undefined}
     >
       {disclosure ? (
         <button
           type="button"
-          className={styles.trigger}
           aria-expanded={disclosure.open}
           aria-controls={disclosure.controls}
           title={t(disclosure.open ? "report.collapse" : "report.expand")}
           onClick={disclosure.toggle}
         >
-          <span className={`ae-title ${styles.label}`}>{label}</span>
+          <span className="ae-title">{label}</span>
           <span
-            className={`ae-key ae-key-square ${styles.action}`}
+            className="ae-key ae-key-square"
             data-lit={disclosure.open ? undefined : ""}
           >
             {disclosure.open ? (
@@ -148,11 +143,14 @@ export function ReportSections({
   return (
     <>
       {summary && (
-        <div className={`ae-stats ${styles.summary}`}>
+        <div className="ae-stats">
           {[...filled].reverse().map((section) => (
             <div
               key={section.label}
-              className={`ae-stat ${closedSections.includes(section.label) ? styles.excluded : ""}`}
+              className="ae-stat"
+              data-closed={
+                closedSections.includes(section.label) ? "" : undefined
+              }
             >
               <b>{section.value.length}</b>
               {t(section.label)}
@@ -178,7 +176,7 @@ export function ReportSections({
           />
           <div
             id={`${id}-${index}`}
-            className={styles.panel}
+            className="ae-fold-panel"
             hidden={closedSections.includes(section.label)}
           >
             {section.content ?? <Portraits characters={section.value} />}

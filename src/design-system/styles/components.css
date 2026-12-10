@@ -872,16 +872,23 @@ textarea.ae-field {
 .ae-report > :last-child {
   margin-bottom: var(--space-xl);
 }
-/* The game's window head: a ruled strip with the title's dark tab at its middle. */
+/* The game's window head: a ruled strip with the title's dark tab at its middle. A title too
+   long for one line takes more, and the strip grows with it. */
 .ae-report > .ae-band {
   position: static;
   display: grid;
   grid-template-columns: 1fr auto 1fr;
-  height: var(--space-2xl);
+  height: auto;
+  min-height: var(--space-2xl);
   margin: 0;
 }
 .ae-report > .ae-band > .ae-brand {
   grid-column: 2;
+  height: auto;
+  min-height: var(--space-2xl);
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: center;
 }
 .ae-report > .ae-band > .ae-brand ~ * {
   justify-self: end;
@@ -1051,6 +1058,60 @@ textarea.ae-field {
 }
 .ae-title::after {
   scale: -1 1;
+}
+/* A section that folds: its title is a button across the sheet with a round key at its end,
+   over the panel that folds away. */
+.ae-fold {
+  margin-top: var(--space-lg);
+}
+.ae-fold > button {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-lg);
+  width: 100%;
+  min-height: calc(var(--space-2xl) + var(--space-xs));
+  cursor: pointer;
+}
+.ae-fold > button:focus-visible {
+  outline: 2px solid var(--primary);
+  border-radius: var(--radius-control);
+}
+.ae-fold .ae-title {
+  min-width: 0;
+  margin-top: 0;
+}
+.ae-fold .ae-title::before,
+.ae-fold .ae-title::after {
+  min-width: var(--space-lg);
+}
+.ae-fold .ae-title > :last-child {
+  flex-shrink: 0;
+}
+.ae-fold .ae-key {
+  border-radius: 50%;
+}
+.ae-fold-panel {
+  display: grid;
+  min-width: 0;
+  gap: var(--space-lg);
+}
+.ae-fold-panel[hidden] {
+  display: none;
+}
+/* Saved as an image, a report leaves out the folding keys and what is folded away: a closed
+   section, its number, and the row of numbers when every section is closed. */
+.ae-report[data-export] .ae-fold > button {
+  grid-template-columns: minmax(0, 1fr);
+  min-height: 0;
+}
+.ae-report[data-export] .ae-fold .ae-key,
+.ae-report[data-export] [data-closed],
+.ae-report[data-export] .ae-stats:not(:has(> :not([data-closed]))) {
+  display: none;
+}
+.ae-report[data-export] .ae-stats > :nth-child(1 of :not([data-closed])) {
+  border-left: 0;
 }
 /* Where the report came from. */
 .ae-sign {
