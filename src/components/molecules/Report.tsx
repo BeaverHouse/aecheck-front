@@ -1,6 +1,7 @@
 import { Fragment, useId, useState, type ReactNode } from "react";
 import dayjs from "dayjs";
 import { useTranslation } from "react-i18next";
+import { ChevronDown, ChevronUp } from "lucide-react";
 import CharacterAvatar from "../atoms/character/Avatar";
 import useModalStore from "../../store/useModalStore";
 import { ModalType } from "../../constants/enum";
@@ -24,12 +25,12 @@ export function Report({
       className="ae-report"
       data-wide={wide ? "" : undefined}
     >
-      <header className="ae-band">
+      <header className={`ae-band ${styles.band}`}>
         <span className="ae-label">
           <i className="ae-cat" />
           AE Check
         </span>
-        <b className="ae-brand">{title}</b>
+        <b className={`ae-brand ${styles.brand}`}>{title}</b>
         <span className="ae-label">{dayjs().format("YYYY-MM-DD")}</span>
       </header>
       {children}
@@ -100,14 +101,22 @@ export function SectionTitle({
           className={styles.trigger}
           aria-expanded={disclosure.open}
           aria-controls={disclosure.controls}
+          title={t(disclosure.open ? "report.collapse" : "report.expand")}
           onClick={disclosure.toggle}
         >
           <span className={`ae-title ${styles.label}`}>{label}</span>
           <span
-            className={`ae-key ${styles.action}`}
+            className={`ae-key ae-key-square ${styles.action}`}
             data-lit={disclosure.open ? undefined : ""}
           >
-            {t(disclosure.open ? "report.collapse" : "report.expand")}
+            {disclosure.open ? (
+              <ChevronUp aria-hidden="true" />
+            ) : (
+              <ChevronDown aria-hidden="true" />
+            )}
+            <span className="sr-only">
+              {t(disclosure.open ? "report.collapse" : "report.expand")}
+            </span>
           </span>
         </button>
       ) : (

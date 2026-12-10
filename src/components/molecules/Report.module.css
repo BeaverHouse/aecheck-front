@@ -1,3 +1,15 @@
+.band:global(.ae-band),
+.band > .brand {
+  height: auto;
+  min-height: var(--space-2xl);
+}
+
+.brand {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+
 .collapsible {
   margin-top: var(--space-lg);
 }
@@ -32,9 +44,7 @@
 }
 
 .action {
-  min-width: calc(3em + 2 * var(--space-sm));
-  padding-inline: var(--space-sm);
-  font-size: var(--type-14);
+  border-radius: 50%;
 }
 
 .panel {
