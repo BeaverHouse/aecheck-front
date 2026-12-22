@@ -9,8 +9,8 @@ of parts with the soft depth of the game's menus.
 `systems/aecheck/tokens.json` owns every color, size and shadow.
 `platforms/web/styles/components.css` owns every part, and
 `platforms/web/styles/globals.css` maps the tokens to Tailwind. `node
-scripts/sync.mjs aecheck` distributes them to `web-aecheck`. `docs/preview.html`
-draws the check page from the same two files.
+systems/aecheck/scripts/sync.mjs` distributes them to `web-aecheck`.
+`docs/preview.html` draws the check page from the same two files.
 
 ## One part, one look
 
